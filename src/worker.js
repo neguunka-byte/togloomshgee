@@ -130,7 +130,7 @@ export default {
     const url = new URL(req.url);
     if (url.pathname === '/api/room') {
       const code = url.searchParams.get('code') || '', origin = req.headers.get('origin');
-      if (req.headers.get('upgrade') !== 'websocket' || !/^\d{4}$/.test(code) || (origin && new URL(origin).host !== url.host))
+      if (req.headers.get('upgrade') !== 'websocket' || !/^\d{4}$/.test(code) || (origin && ![url.host, 'neguun.976.mn'].includes(new URL(origin).host)))
         return new Response('bad', { status: 400 });
       return env.ROOM.get(env.ROOM.idFromName(code)).fetch(req);
     }

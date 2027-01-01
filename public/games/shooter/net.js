@@ -1,5 +1,7 @@
 // 🌐 Mongol-D найзуудтай: өрөөний код, лобби. Тоглоомыг өрөө нээсэн хүний төхөөрөмж тооцоолно.
 let room=null;
+// neguun.976.mn WebSocket дамжуулдаггүй тул Worker рүү шууд холбогдоно
+const wsHost=()=>location.hostname==='neguun.976.mn'?'weathered-sun-fac2.neguunka-e2a.workers.dev':location.host;
 document.head.insertAdjacentHTML('beforeend',`<style>
 .sh.pick .join{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.sh.pick .join button,.sh.pick .join input{position:static;border-radius:14px;padding:12px 16px;font:inherit;font-size:16px}
 .sh.pick .join input{width:132px;text-align:center;border:2px solid #ffffff50;background:#10152ecc;color:#fff;box-sizing:border-box}
@@ -10,7 +12,7 @@ function roomLeave(){const R=room;room=null;if(!R)return;R.game?.stop();R.ws.onc
 function roomFail(t){roomLeave();shooterPick();const e=document.querySelector('.sh.pick .err');if(e){e.textContent=t;e.scrollIntoView({block:'center'})}}
 function roomOpen(code){roomLeave();const create=!code;if(create)code=String(1000+rnd(9000));
  const name=get('nick')||'Тоглогч';let ws;
- try{ws=new WebSocket(`${location.protocol==='https:'?'wss':'ws'}://${location.host}/api/room?code=${code}&name=${encodeURIComponent(name)}${create?'&new=1':''}`)}catch(e){return roomFail('Найзуудтай тоглох нь зөвхөн сайт дээр ажиллана.')}
+ try{ws=new WebSocket(`${location.protocol==='https:'?'wss':'ws'}://${wsHost()}/api/room?code=${code}&name=${encodeURIComponent(name)}${create?'&new=1':''}`)}catch(e){return roomFail('Найзуудтай тоглох нь зөвхөн сайт дээр ажиллана.')}
  const R=room={ws,code,id:0,host:false,players:[],map:pickSet.map,level:pickSet.level,game:null};
  R.send=o=>{if(ws.readyState===1)ws.send(JSON.stringify(o))};
  const share=()=>{R.send({t:'lobby',players:R.players,map:R.map,level:R.level});roomLobby()};
