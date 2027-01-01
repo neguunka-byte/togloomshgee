@@ -4,6 +4,8 @@ const crown='<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M24 58L17 24
 const isle='<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="76" cy="22" r="13" fill="#ffe27a"/><path d="M50 64L66 30h9l17 34Z" fill="#6a4a5e"/><path d="M66 30h9l4 8-5-3-4 6-6-4Z" fill="#ff7a1a"/><ellipse cx="46" cy="70" rx="42" ry="14" fill="#f2d48c"/><ellipse cx="46" cy="66" rx="33" ry="10" fill="#5cbf52"/><path d="M29 66q-1-19 6-31h6q-8 14-5 31Z" fill="#8a5a30"/><g fill="#2f9e4a"><path d="M38 36q-17-9-29 4 16-4 29-4Z"/><path d="M38 36q-4-19-22-18 15 5 22 18Z"/><path d="M38 36q9-18 27-13-17 2-27 13Z"/><path d="M38 36q18-3 24 13-11-11-24-13Z"/></g><circle cx="56" cy="61" r="9" fill="#ff5a3c"/><path d="M56 52q2-7 9-7-2 7-9 7Z" fill="#3fb85a"/><circle cx="53" cy="58" r="2.5" fill="#fff9"/><path d="M0 82q13-8 25 0t25 0 25 0 25 0v18H0Z" fill="#1c8fd6"/><path d="M0 91q13-7 25 0t25 0 25 0 25 0v9H0Z" fill="#1565b0"/></svg>';
 const gun='<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="42" r="30" fill="none" stroke="#fff" stroke-width="5"/><path d="M50 4v20M50 60v20M12 42h20M68 42h20" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="42" r="5" fill="#ffd23a"/><path d="M20 72h56v9H52l-4 15H35l3-15H20Z" fill="#1c1f33" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>';
 const soon='<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M30 20h40M30 80h40" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M35 22q0 18 15 28-15 10-15 28h30q0-18-15-28 15-10 15-28Z" fill="#ffffff33" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="M41 74q2-10 9-13 7 3 9 13Z" fill="#ffd23a"/></svg>';
+// Аавын тоглоом: сахалтай, нүдний шилтэй удирдлага
+const dad='<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M26 20h48q15 0 18 18l4 22q2 14-9 14-7 0-12-9l-3-5H28l-3 5q-5 9-12 9-11 0-9-14l4-22q3-18 18-18Z" fill="#fff"/><path d="M26 20h48q15 0 18 18l1 6H7l1-6q3-18 18-18Z" fill="#dff7e6"/><g fill="#bfe9ff" stroke="#16324a" stroke-width="4"><circle cx="35" cy="36" r="10"/><circle cx="65" cy="36" r="10"/></g><path d="M45 35q5-4 10 0" fill="none" stroke="#16324a" stroke-width="4"/><g fill="#16324a"><circle cx="36" cy="37" r="3.5"/><circle cx="64" cy="37" r="3.5"/><path d="M50 50q-9-6-16 0-5 4-11 1 5 10 16 9 7-1 11-5 4 4 11 5 11 1 16-9-6 3-11-1-7-6-16 0Z"/></g></svg>';
 document.head.insertAdjacentHTML('beforeend',`<style>
 #phone{position:fixed;inset:0;z-index:6;display:grid;place-items:center;background:radial-gradient(circle at 50% 30%,#3a3f78,#0b0d1f);color:#fff;font-family:Rubik,system-ui,sans-serif}
 #phone[hidden],#tophone[hidden]{display:none}
@@ -19,6 +21,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #phone button i svg{width:100%;height:100%;border-radius:21px}#phone button:hover i{transform:scale(1.06)}#phone button:active i{transform:scale(.9)}
 #phone button:focus-visible{outline:3px solid #fff;outline-offset:4px;border-radius:14px}
 #phone .a1 i{background:linear-gradient(#45a6ff,#2440c8)}#phone .a2 i{background:linear-gradient(#7fd8ff,#bfeaff)}#phone .a3 i{background:linear-gradient(#9a9fb8,#4a4f6a)}#phone .a4 i{background:linear-gradient(#ff6b4a,#b01f46)}
+#phone .a5 i{background:linear-gradient(#3fce7a,#0d7a4c)}#phone .a5 i::after{content:'Тун удахгүй';position:absolute;left:5px;right:5px;bottom:5px;padding:2px 0;border-radius:99px;background:#ffd23a;color:#3b2600;font-size:10px;line-height:1.3;text-align:center;text-shadow:none}
 #phone .a3 i::after{content:'🔒';position:absolute;right:-6px;top:-6px;font-size:15px;background:#fff;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;box-shadow:0 2px 6px #0006}
 #phone .toast{margin:22px auto 0;min-height:38px;font-weight:800;font-size:15px;text-align:center}#phone .toast span{display:inline-block;background:#000a;border-radius:99px;padding:9px 18px;animation:ph-pop .25s}
 @keyframes ph-pop{from{transform:scale(.7);opacity:0}}
@@ -30,7 +33,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #cards [data-g=g12],#cards [data-g=g13]{display:none!important}
 </style>`);
 const app=(cls,id,icon,name)=>`<button type="button" class="${cls}" id="${id}"><i>${icon}</i>${name}</button>`;
-document.body.insertAdjacentHTML('beforeend',`<div id="phone"><div class="dev"><div class="scr"><div class="bar"><span class="t"></span><span class="isl"></span><span>📶 <span class="bat"></span></span></div><div class="clk"><b></b><small></small></div><div class="apps">${app('a1','ap-games',crown,'Тоглоомшгээ')}${app('a2','ap-fruit',isle,'Жимсний Арал')}${app('a4','ap-shoot',gun,'3D Буудлага')}${app('a3','ap-soon',soon,'Тун удахгүй')}</div><p class="toast" role="status"></p><div class="dock">${app('','ap-top','<span style="line-height:1">🏆</span>','Жагсаалт')}${app('','ap-me','<span class="me">😎</span>','Профайл')}</div><div class="hb"></div></div></div></div>`);
+document.body.insertAdjacentHTML('beforeend',`<div id="phone"><div class="dev"><div class="scr"><div class="bar"><span class="t"></span><span class="isl"></span><span>📶 <span class="bat"></span></span></div><div class="clk"><b></b><small></small></div><div class="apps">${app('a1','ap-games',crown,'Тоглоомшгээ')}${app('a2','ap-fruit',isle,'Жимсний Арал')}${app('a4','ap-shoot',gun,'3D Буудлага')}${app('a5','ap-dad',dad,'Аавын тоглоом')}${app('a3','ap-soon',soon,'Тун удахгүй')}</div><p class="toast" role="status"></p><div class="dock">${app('','ap-top','<span style="line-height:1">🏆</span>','Жагсаалт')}${app('','ap-me','<span class="me">😎</span>','Профайл')}</div><div class="hb"></div></div></div></div>`);
 $('intro').insertAdjacentHTML('afterbegin','<button type="button" id="tophone">‹ Нүүр дэлгэц</button>');
 const ph=$('phone'),p=s=>ph.querySelector(s),days=['Ням','Даваа','Мягмар','Лхагва','Пүрэв','Баасан','Бямба'];
 let cur='',tm;
@@ -43,7 +46,9 @@ $('ap-fruit').onclick=()=>open('fruit','g13');
 $('ap-shoot').onclick=()=>open('shoot','g12');
 $('ap-top').onclick=()=>open('top','top');
 $('ap-me').onclick=()=>$('rename').click();
-$('ap-soon').onclick=()=>{clearTimeout(tm);p('.toast').innerHTML='<span>⏳ Тун удахгүй!</span>';tm=setTimeout(()=>p('.toast').textContent='',1800)};
+const toast=t=>{clearTimeout(tm);p('.toast').innerHTML=`<span>${t}</span>`;tm=setTimeout(()=>p('.toast').textContent='',1800)};
+$('ap-soon').onclick=()=>toast('⏳ Тун удахгүй!');
+$('ap-dad').onclick=()=>toast('👨 Аавын тоглоом тун удахгүй!');
 $('tophone').onclick=home;
 // апп-аас гарахад нүүр дэлгэц рүү буцна
 for(const id of['back','homebtn','gx'])$(id).addEventListener('click',()=>{if(cur==='fruit'||cur==='shoot'||cur==='top')home()});
