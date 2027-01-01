@@ -20,3 +20,4 @@
 | public/js/board.js | 🏆 Шилдэг жагсаалт |
 | public/games/pvp/pvp.js | ⚔️ Minecraft PvP |
 | src/worker.js | Нийтийн оноо хадгалах сервер |
+| public/og.png | Сошиалд хуваалцахад гарах зураг |
