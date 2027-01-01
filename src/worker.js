@@ -80,9 +80,60 @@ export class Board extends DurableObject {
   }
 }
 
+// Mongol-D өрөө: мессеж дамжуулагч. Эхэлж орсон нь эзэн; зочдын мессеж эзэнд, эзнийх бүх зочинд очно
+export class Room extends DurableObject {
+  peers() { return this.ctx.getWebSockets().map(ws => ({ ws, ...ws.deserializeAttachment() })).filter(p => p.id); }
+  fetch(req) {
+    const url = new URL(req.url), [client, ws] = Object.values(new WebSocketPair());
+    this.ctx.acceptWebSocket(ws);
+    const peers = this.peers(), host = peers.find(p => p.host), create = url.searchParams.has('new');
+    const why = create ? peers.length && 'taken' : !host ? 'none' : peers.length >= 10 && 'full';
+    if (why) {
+      ws.serializeAttachment({});
+      ws.send(JSON.stringify({ t: 'err', why }));
+      ws.close(1000, why);
+    } else {
+      const id = 1 + Math.max(0, ...peers.map(p => p.id)), name = clean(url.searchParams.get('name')) || 'Тоглогч';
+      ws.serializeAttachment({ id, host: create });
+      ws.send(JSON.stringify({ t: 'hi', id, host: create }));
+      if (host) host.ws.send(JSON.stringify({ t: 'join', id, name }));
+    }
+    return new Response(null, { status: 101, webSocket: client });
+  }
+  webSocketMessage(ws, msg) {
+    const me = ws.deserializeAttachment();
+    if (!me?.id || typeof msg !== 'string' || msg.length > (me.host ? 20000 : 400)) return;
+    let d;
+    try { d = JSON.parse(msg); } catch (e) { return; }
+    if (!d || typeof d.t !== 'string') return;
+    if (!me.host) {
+      if (!['team', 'in', 'hit', 'shot', 'buy'].includes(d.t)) return;
+      this.peers().find(p => p.host)?.ws.send(JSON.stringify({ ...d, from: me.id }));
+    } else for (const p of this.peers()) if (!p.host && (!d.to || d.to === p.id)) p.ws.send(msg);
+  }
+  webSocketClose(ws) { this.gone(ws); }
+  webSocketError(ws) { this.gone(ws); }
+  gone(ws) {
+    const me = ws.deserializeAttachment();
+    try { ws.close(1000); } catch (e) {}
+    if (!me?.id) return;
+    ws.serializeAttachment({});
+    for (const p of this.peers()) {
+      if (me.host) { p.ws.send(JSON.stringify({ t: 'closed' })); p.ws.serializeAttachment({}); p.ws.close(1000); }
+      else if (p.host) p.ws.send(JSON.stringify({ t: 'left', from: me.id }));
+    }
+  }
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
+    if (url.pathname === '/api/room') {
+      const code = url.searchParams.get('code') || '', origin = req.headers.get('origin');
+      if (req.headers.get('upgrade') !== 'websocket' || !/^\d{4}$/.test(code) || (origin && new URL(origin).host !== url.host))
+        return new Response('bad', { status: 400 });
+      return env.ROOM.get(env.ROOM.idFromName(code)).fetch(req);
+    }
     const board = () => env.BOARD.get(env.BOARD.idFromName('main'));
     if (url.pathname === '/api/top' && req.method === 'GET')
       return Response.json(await board().top(url.searchParams.get('id') || ''));

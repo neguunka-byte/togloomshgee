@@ -33,3 +33,7 @@
 | public/games/fruits/scenery.js | Жимсний Арлын орчин, гоёл |
 | public/games/fruits/islands.js | Жимсний Арлын цас, цөл, болор, цайзын арлууд |
 | public/js/phone.js | Утасны дэлгэц шиг нүүр, апп-ууд |
+| public/games/shooter/bomb.js | 5v5 бөмбөгтэй тулаан, Элсэн хот |
+| public/games/shooter/net.js | Mongol-D найзуудтай: өрөөний код, лобби (сервер: src/worker.js-ийн Room) |
+| public/games/shooter/gfx.js | Mongol-D график: бүтэц, тэнгэр, буу, дүр, чимэглэл, эффект |
+| public/games/shooter/maps.js | Mongol-D-ийн 4 газрын зураг |

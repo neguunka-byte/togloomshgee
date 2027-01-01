@@ -1,4 +1,4 @@
-// 🎯 3D Буудлага: ард талын камер, Shift Lock, буу/хутга, зомбигийн давалгаа (three.js, MIT)
+// 🎯 Mongol-D (зомби горим): ард талын камер, Shift Lock, буу/хутга, зомбигийн давалгаа (three.js, MIT)
 const THREE_URL='https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js';
 function shooter(){say('Ачаалж байна...');
  if(window.THREE)return shooterPick();
@@ -39,16 +39,23 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .sh .zm{right:206px;bottom:calc(106px + env(safe-area-inset-bottom,0px));width:62px;height:62px;border-radius:50%;font-size:24px}.sh .zm[hidden]{display:none}
 .sh .scope{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at center,transparent 0 33vmin,#000d 34vmin)}.sh .scope[hidden]{display:none}
 .sh .again{left:50%;top:58%;transform:translateX(-50%);padding:16px 38px;border-radius:18px;background:linear-gradient(#45d66a,#1f8f45);font-size:24px}
+.sh.pick{justify-content:flex-start;gap:10px}.sh.pick>h2{margin-top:auto;font-size:23px}.sh.pick>.maps:last-child{margin-bottom:auto}.sh.pick h3{margin:4px 0 0;font-size:14px;opacity:.9}.sh .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.sh .chips button{position:static;padding:9px 15px;border-radius:99px;font-size:14px}.sh .chips button[aria-pressed=true]{background:linear-gradient(#ffd84a,#f09a10);color:#3a2300}.sh .chips.maps4{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));width:min(620px,92vw)}.sh .chips.maps4 button{border-radius:16px;display:grid;justify-items:center;gap:2px;padding:10px 6px}.sh .chips.maps4 b{font-size:34px}.sh .chips.maps4 small{font-size:11px;opacity:.8}.sh .maps .five{width:min(320px,82vw);font-size:24px;background:linear-gradient(#45d66a,#1f8f45)}.sh.pick .maps button{padding:10px}.sh.pick .maps b{font-size:32px}.sh.pick .maps [data-map]{width:min(180px,42vw);font-size:16px}
 </style>`);
 let shSound=true,shAudio;
 function beep(f,to,d,type='square',v=.05){if(!shSound)return;try{shAudio||=new AudioContext();const a=shAudio,o=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d)}catch(e){}}
 // «Headshot!» гэж дуугаар хэлнэ (browser-ийн өөрийн хоолой; 🔇 үед чимээгүй)
 function shout(text,vol=1){if(!shSound||!window.speechSynthesis)return;try{const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=1.15;u.pitch=.7;u.volume=vol;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
-// газрын зураг сонгох
+// горим сонгох: 5v5 бөмбөгтэй тулаан эсвэл зомби
+const pickSet={map:0,side:0,level:1};
 function shooterPick(){say('');document.querySelector('.sh')?.remove();
  const el=document.createElement('div');el.className='sh pick';
- el.innerHTML=`<button type="button" class="x" aria-label="Гарах">✕</button><h2>🗺 Газрын зургаа сонго</h2><div class="maps"><button type="button" data-map="village"><b>🏡</b>Тосгон<small>байшин, оршуулгын газар</small></button><button type="button" data-map="ub"><b>🏙</b>Улаанбаатар төв<small>Сүхбаатарын талбай орчим</small></button></div>`;
+ const chips=(k,list)=>`<div class="chips" data-c="${k}">${list.map((t,i)=>`<button type="button" data-v="${i}" aria-pressed="${i===pickSet[k]}">${t}</button>`).join('')}</div>`;
+ el.innerHTML=`<button type="button" class="x" aria-label="Гарах">✕</button><h2>💣 Mongol-D · 5 эсрэг 5</h2><h3>🗺 Map</h3><div class="chips maps4" data-c="map">${BMAPS.map((m,i)=>`<button type="button" data-v="${i}" aria-pressed="${i===pickSet.map}"><b>${m.i}</b>${m.n}<small>${m.d}</small></button>`).join('')}</div><h3>👥 Баг</h3>${chips('side',['Довтлогч','Хамгаалагч'])}<h3>🤖 Бот</h3>${chips('level',['Easy','Normal','Hard','Expert'])}<div class="maps"><button type="button" class="five">▶ Тоглох<small>4 ботын хамт · 7 раунд авсан баг ялна</small></button></div><h3>🌐 Найзуудтай</h3><div class="join"><button type="button" class="mk">➕ Өрөө нээх</button><input inputmode="numeric" maxlength="4" placeholder="Код" aria-label="Өрөөний код"><button type="button" class="jn">Орох</button></div><p class="err" role="status"></p><h3>🧟 Зомби горим</h3><div class="maps"><button type="button" data-map="village"><b>🏡</b>Тосгон</button><button type="button" data-map="ub"><b>🏙</b>Улаанбаатар төв</button></div>`;
  document.body.append(el);el.querySelector('.x').onclick=()=>{el.remove();$('back').click()};
+ for(const c of el.querySelectorAll('.chips'))for(const b of c.children)b.onclick=()=>{pickSet[c.dataset.c]=+b.dataset.v;for(const o of c.children)o.setAttribute('aria-pressed',o===b)};
+ el.querySelector('.five').onclick=()=>{el.remove();bombGo(pickSet.side,pickSet.level,pickSet.map)};
+ el.querySelector('.mk').onclick=()=>roomOpen();const inp=el.querySelector('.join input');inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')el.querySelector('.jn').click()};
+ el.querySelector('.jn').onclick=()=>{const c=inp.value.trim();if(/^\d{4}$/.test(c))roomOpen(c);else el.querySelector('.err').textContent='4 оронтой код бич.'};
  for(const b of el.querySelectorAll('[data-map]'))b.onclick=()=>{el.remove();shooterGo(b.dataset.map)};
  const watch=setInterval(()=>{if(!el.isConnected)return clearInterval(watch);if($('mini').hidden||$('home').hidden){clearInterval(watch);el.remove()}},300)}
 // бууны сонголт: нэр, сум, буудах завсар (сек), цэнэглэх хугацаа, хор, мөхлөг, тархалт, нэвтлэх тоо, дуу
