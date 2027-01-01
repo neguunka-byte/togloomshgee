@@ -49,7 +49,7 @@ body.pic #hello{background:var(--card);border-radius:10px;padding:6px}
 <form id="start" style="margin:auto;max-width:360px;width:100%;display:grid;gap:14px;background:var(--card);padding:20px;border-radius:18px">
 <h1 style="margin:0;font-size:36px">Тоглоомшгээ</h1>
 <div style="font-size:72px">👩‍🍳</div>
-<h2 style="margin:0">Сайн уу, би Номин!</h2>
+<h2 style="margin:0">Сайн уу, би Нэгүүн!</h2>
 <p>Нэг cookie дараад болно гэж бодож байна уу? 😏 Бууз, пицца авч, нууц тоог тааж, од барьж үзээрэй!</p>
 <button type="button" class="buy" id="guest" style="font-size:20px;padding:16px">▶️ Бүртгүүлэхгүй тоглох</button>
 <div style="display:flex;gap:8px"><button type="button" class="buy" id="mlog" style="flex:1">Account руу орох</button><button type="button" class="buy" id="mreg" style="flex:1;background:#23823f">Account нээх</button></div>
@@ -65,7 +65,7 @@ body.pic #hello{background:var(--card);border-radius:10px;padding:6px}
 </form>
 </div>
 <main>
-<div style="grid-column:1/-1"><button class="buy" id="homebtn">Бусад тоглоом</button> <button class="buy" id="logout">Log out</button><p>🏅 Нийт оноо: <b class="pt">0</b></p><p id="hello"></p><details style="background:var(--card);border-radius:14px;padding:12px"><summary>🎨 Дэвсгэр зураг</summary><p>Дэвсгэр зургаа сонго:<br><input id="bgf" type="file" accept="image/*" style="max-width:100%"></p><p id="bgm" role="status"></p><button class="buy" id="bgx">Дэвсгэр арилгах</button></details></div>
+<div style="grid-column:1/-1"><button class="buy" id="homebtn">Бусад тоглоом</button><p>🏅 Нийт оноо: <b class="pt">0</b></p><p id="hello"></p><details style="background:var(--card);border-radius:14px;padding:12px"><summary>🎨 Дэвсгэр зураг</summary><p>Дэвсгэр зургаа сонго:<br><input id="bgf" type="file" accept="image/*" style="max-width:100%"></p><p id="bgm" role="status"></p><button class="buy" id="bgx">Дэвсгэр арилгах</button></details></div>
 <section>
 <h1 id="money">0₮</h1>
 <p id="rate"></p>
@@ -79,6 +79,7 @@ body.pic #hello{background:var(--card);border-radius:10px;padding:6px}
 <div class="item"><i>🤖</i><div>Auto clicker<small>10 секунд өөрөө дарна</small></div><button class="buy" id="auto">2,000₮</button></div>
 <button id="reset">Шинээр эхлэх</button>
 </section>
+<div style="grid-column:1/-1"><button class="buy" id="logout">Log out</button></div>
 </main>
 <script>
 // [icon, name, price, +per click, +per second]
