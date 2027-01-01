@@ -9,7 +9,8 @@ const FRI=(()=>{const s=(b,d='')=>`<svg viewBox="0 0 64 64" aria-hidden="true">$
  fire:s(`<path d="M33 4q3 12 12 19 9 8 7 20-3 17-20 17T12 43q-1-10 7-17 1 6 5 7Q21 17 33 4Z" fill="#ff6a1a" ${o}/><path d="M33 29q2 7 7 11 5 13-8 15-12-2-8-13 4-4 9-13Z" fill="#ffe14a"/>`),
  ice:s(`<path d="m32 4 9 15 17-1-8 14 8 14-17-1-9 15-9-15-17 1 8-14-8-14 17 1Z" fill="#7fdcff" stroke="#1c5c94" stroke-width="3.5" stroke-linejoin="round"/><path d="M32 16v32M18 24l28 16M46 24 18 40" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`),
  bolt:s(`<path d="M38 4 12 36h15l-6 24 31-36H35Z" fill="#ffdc2e" ${o}/><path d="M34 13 21 31" stroke="#fffbd0" stroke-width="4" stroke-linecap="round"/>`),
- wind:s('<g fill="none" stroke-linecap="round"><path d="M6 24h32q10-1 9-9-2-8-11-5M6 36h44q9 1 8 9-2 8-11 5M12 48h18q7 1 6 7" stroke="#1d6b45" stroke-width="10"/><path d="M6 24h32q10-1 9-9-2-8-11-5M6 36h44q9 1 8 9-2 8-11 5M12 48h18q7 1 6 7" stroke="#a8ffcb" stroke-width="5"/></g>')}})();
+ wind:s('<g fill="none" stroke-linecap="round"><path d="M6 24h32q10-1 9-9-2-8-11-5M6 36h44q9 1 8 9-2 8-11 5M12 48h18q7 1 6 7" stroke="#1d6b45" stroke-width="10"/><path d="M6 24h32q10-1 9-9-2-8-11-5M6 36h44q9 1 8 9-2 8-11 5M12 48h18q7 1 6 7" stroke="#a8ffcb" stroke-width="5"/></g>'),
+ grav:s(`<circle cx="32" cy="32" r="17" fill="#2a0f55" ${o}/><circle cx="32" cy="32" r="8" fill="#0a0014"/><ellipse cx="32" cy="32" rx="29" ry="10" transform="rotate(-22 32 32)" fill="none" stroke="#d9a8ff" stroke-width="5"/><circle cx="50" cy="12" r="4" fill="#ffe9a8"/><circle cx="13" cy="51" r="3" fill="#fff"/>`)}})();
 const FRPIC={}; // баатрын нүүр зураг (тайзан дээр зурж авна)
 document.head.insertAdjacentHTML('beforeend',`<style>
 .sh.stage{background:#5a3b22;color:#fff}.sh.stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
@@ -32,6 +33,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 @media (min-width:700px){.stage .low{left:auto;right:max(3vw,20px);top:0;bottom:0;width:min(430px,46vw);align-content:center;gap:0}.sh.stage .top{left:3vw;right:52vw;top:5vh}.stage .tray{border-radius:28px;border-bottom:3px solid #6b3a18;margin-top:20px;padding-bottom:10px}.stage .panel{width:100%}}
 @media (min-width:700px) and (max-height:520px){.stage .panel{padding:24px 12px 38px}.stage .row{font-size:17px}.stage .row svg{width:22px;height:22px}.stage .tray{margin-top:12px}.sh.stage .tray button{width:50px;height:50px}.sh.stage .go{font-size:21px}}
 @media (prefers-reduced-motion:reduce){.sh.stage .go,.sh.stage .go::after{animation:none}}
+.sh.stage .tray{gap:min(12px,2.4vw)}@media (max-width:699px){.sh.stage .tray button{width:min(62px,15.5vw);height:min(62px,15.5vw)}}
 </style>`);
 // чадлын тоо: тоглоомын бодит томьёо (fruits.js)
 const frStat=l=>({hp:100+20*(l-1),hit:12+3*(l-1),pow:28+7*l});
@@ -85,7 +87,7 @@ function fruitPick(){say('');document.querySelector('.sh')?.remove();
   cam.fov=27;const need=wide?4.1:view<260?4:3.4,d=need/(2*Math.tan(cam.fov*Math.PI/360))*(h/view);cam.position.set(0,1.75,Math.min(d,15));cam.lookAt(0,1.2,0);cam.clearViewOffset();if(wide)cam.setViewOffset(w,h,w*.235,0,w,h);else cam.setViewOffset(w,h,0,low/2-top/2,w,h);cam.updateProjectionMatrix()}
  function choose(k,first){const F=FRUITS[k],H=FR_HERO[k];kind=k;q('.top b').textContent=H.name;q('.top span').innerHTML=`${F.d[0].toUpperCase()+F.d.slice(1)} · Түвшин <em>${save.lvl}</em>`;q('.pw').innerHTML=row(FRI[k],F.sk[0],a.pow,b.pow);for(const x of el.querySelectorAll('[data-f]'))x.setAttribute('aria-pressed',x.dataset.f===k);
   if(!ren)return;hold.clear();rig=fruitRig(H,env);hold.add(rig.g);for(const[m,d]of tint)m.color.set(d?H.cape:F.c);if(k==='bolt'||k==='ice')tint[0][0].color.set(k==='ice'?'#3f7fc4':'#5b3fc4');drop=first?.35:.45;spin=0;ringT=first?0:9;if(!first){snd.play('pick');setTimeout(()=>{if(!dead&&kind===k){snd.play(k,0);puffs(34,2.6)}},330)}}
- const key=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();choose(kinds[(kinds.indexOf(kind)+d+4)%4])}else if(e.key==='Escape')leave()};addEventListener('keydown',key);addEventListener('resize',size);
+ const key=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();choose(kinds[(kinds.indexOf(kind)+d+kinds.length)%kinds.length])}else if(e.key==='Escape')leave()};addEventListener('keydown',key);addEventListener('resize',size);
  for(const x of el.querySelectorAll('[data-f]'))x.onclick=()=>{if(x.dataset.f!==kind)choose(x.dataset.f)};
  cv.onpointerdown=e=>{drag={x:e.clientX,r:spin};try{cv.setPointerCapture(e.pointerId)}catch(_){}};cv.onpointermove=e=>{if(drag)spin=drag.r+(e.clientX-drag.x)*.012};cv.onpointerup=cv.onpointercancel=()=>drag=null;
  // дүрийн нүүр зургийг нэг удаа зурж авна

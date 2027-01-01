@@ -3,7 +3,8 @@ const FRUITS={
  fire:{n:'Гал',i:'🔥',c:'#ff6a1a',d:'шатаана',sk:['Галт бөмбөг','Дөлөн тойрог','Солир']},
  ice:{n:'Мөс',i:'❄️',c:'#6fd8ff',d:'хөлдөөнө',sk:['Мөсөн сум','Хөлдөлт','Мөсөн уул']},
  bolt:{n:'Цахилгаан',i:'⚡',c:'#ffe23a',d:'дамжин цохино',sk:['Аянга','Цахилгаан талбар','Тэнгэрийн аянга']},
- wind:{n:'Салхи',i:'🌪',c:'#7dffb0',d:'түлхэнэ',sk:['Салхин ир','Хуй салхи','Хар салхи']}};
+ wind:{n:'Салхи',i:'🌪',c:'#7dffb0',d:'түлхэнэ',sk:['Салхин ир','Хуй салхи','Хар салхи']},
+ grav:{n:'Таталцал',i:'🌌',c:'#b56cff',d:'татна',sk:['Татах бөмбөг','Таталцлын орон','Хар нүх']}};
 function fruits(){say('Ачаалж байна...');
  if(window.THREE)return fruitPick();
  const sc=document.createElement('script');sc.src=THREE_URL;sc.onload=()=>{if(!$('mini').hidden&&!$('home').hidden)fruitPick()};sc.onerror=()=>say('Ачаалж чадсангүй. Интернэтээ шалгаад «Дахин» дар.');document.head.append(sc)}
@@ -141,6 +142,8 @@ function fruitGo(kind){const T=THREE,touch=matchMedia('(pointer:coarse)').matche
  function die(f){const p=f.g.position;boom(p.x,1.2*f.K.s,p.z,'#ffffff',1.5*f.K.s);snd.play(f.K.boss?'boss':'die');f.fill.visible=f.bar.visible=false;fly(f);orbs(p.x,1.1*f.K.s,p.z,f.K.boss?16:5);foes.splice(foes.indexOf(f),1);respawn.push({k:f.kind,t:f.K.boss?45:7});gain(f.K.xp);
   const Q=QUESTS[save.q];if(Q&&Q[0]===f.kind&&++save.n>=Q[1]){save.q++;save.n=0;const last=save.q===QUESTS.length,pts=last?30:5;win(pts);tell(last?`🏆 Чи арлуудыг аварлаа! +${pts} оноо`:`✅ Даалгавар биеллээ! +${pts} оноо`,3);snd.play('quest');coins()}store()}
  const elem=d=>({col:F.c,burn:kind==='fire'?d*.12:0,stun:kind==='ice'?2:0,push:kind==='wind'?14:0});
+ // таталцал: дайсныг (x,z) цэг рүү stop зайтай болтол татна (хаадад сул)
+ const pull=(f,x,z,stop=1.2)=>{const p=f.g.position,dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz);if(d<=stop)return;const v=(d-stop)*6*(f.K.boss?.2:1);f.kx=dx/d*v;f.kz=dz/d*v};
  const chain=(from,d)=>{if(kind!=='bolt')return;let n=0;for(const o of[...foes]){if(o===from||n>=2)continue;const a=o.g.position,b=from.g.position;if(a.distanceTo(b)<9){n++;const len=a.distanceTo(b),m=flare(new T.BoxGeometry(.12,.12,len),F.c,(a.x+b.x)/2,1.4,(a.z+b.z)/2,.18,0,1);m.lookAt(a.x,1.4,a.z);hurt(o,d*.5,{col:F.c})}}};
  // камерын зүгт байгаа ойрын дайсныг онилно
  function target(range){const a=P.yaw+Math.PI;let best=null,score=1e9;for(const f of foes){const dx=f.g.position.x-P.x,dz=f.g.position.z-P.z,d=Math.hypot(dx,dz),off=Math.abs(Math.atan2(Math.sin(Math.atan2(dx,dz)-a),Math.cos(Math.atan2(dx,dz)-a)));if(d<range&&off<(d<5?1.2:.45)&&d+off*18<score){score=d+off*18;best=f}}return best}
@@ -151,14 +154,27 @@ function fruitGo(kind){const T=THREE,touch=matchMedia('(pointer:coarse)').matche
  function skill(i){if(over||dead||cool>0||cds[i]>0||save.lvl<[1,3,5][i]||P.en<[15,30,50][i])return false;P.en-=[15,30,50][i];cds[i]=[1.4,5,10][i];cool=.35;swing=.3;
   const L=save.lvl,dmg=[28+7*L,40+10*L,85+16*L][i],t=target(i===2?30:28);faceTo(t);tell(`${F.i} ${F.sk[i]}!`,.9);snd.play(kind,i);cast=.45;kick=1;
   const dx=Math.sin(P.face),dz=Math.cos(P.face);
-  if(i===0){const g=new T.Group();if(kind==='fire'){ball(.45,lit('#ffd43a'),0,0,0,g,false);add(new T.SphereGeometry(.75,12,10),glowMat(F.c,.6),0,0,0,g,false)}else if(kind==='ice'){const c=add(new T.ConeGeometry(.4,1.8,6),glowMat(F.c,.95),0,0,0,g,false);c.rotation.x=Math.PI/2}else if(kind==='bolt'){for(let k=0;k<4;k++)box(.2,.2,.8,lit(F.c),(k%2?.25:-.25),0,k*.6-1,g,false).rotation.y=k%2?.6:-.6}else add(new T.TorusGeometry(.9,.14,6,20,3.1),glowMat(F.c,.9),0,0,0,g,false).rotation.x=Math.PI/2;
+  if(i===0){const g=new T.Group();if(kind==='fire'){ball(.45,lit('#ffd43a'),0,0,0,g,false);add(new T.SphereGeometry(.75,12,10),glowMat(F.c,.6),0,0,0,g,false)}else if(kind==='ice'){const c=add(new T.ConeGeometry(.4,1.8,6),glowMat(F.c,.95),0,0,0,g,false);c.rotation.x=Math.PI/2}else if(kind==='bolt'){for(let k=0;k<4;k++)box(.2,.2,.8,lit(F.c),(k%2?.25:-.25),0,k*.6-1,g,false).rotation.y=k%2?.6:-.6}else if(kind==='grav'){ball(.5,lit('#12001f'),0,0,0,g,false);for(const r of[.4,-.8])add(new T.TorusGeometry(.85,.07,8,28),glowMat(F.c,.9),0,0,0,g,false).rotation.set(1.3,r,0)}else add(new T.TorusGeometry(.9,.14,6,20,3.1),glowMat(F.c,.9),0,0,0,g,false).rotation.x=Math.PI/2;
     art.glow(F.c,3.2,0,0,0,g,.85);art.glow('#ffffff',1,0,0,0,g,.9);g.position.set(P.x+dx,P.y+1.3,P.z+dz);g.rotation.y=P.face;scene.add(g);shots.push({g,vx:dx*32,vz:dz*32,t:1.1,dmg})}
+  else if(i===1&&kind==='grav'){for(const o of[...foes])if(Math.hypot(o.g.position.x-P.x,o.g.position.z-P.z)<14+o.K.s*.5){pull(o,P.x,P.z,1.6+o.K.s*.6);hurt(o,dmg,{col:F.c,stun:1.4})}
+    for(let k=0;k<3;k++){const o=flare(new T.TorusGeometry(1,.012+k*.004,6,64),k===1?'#ffffff':F.c,P.x,.3+k*.5,P.z,.5+k*.12,0,.8);o.rotation.x=Math.PI/2;const r=13-k*3,T0=.5+k*.12;o.scale.setScalar(r);fx[fx.length-1].fn=(dt,q)=>{q.o.scale.setScalar(1+(r-1)*Math.max(0,q.t/T0))}}
+    boom(P.x,1,P.z,F.c,3);shake=.3}
   else if(i===1){for(const o of[...foes])if(Math.hypot(o.g.position.x-P.x,o.g.position.z-P.z)<8+o.K.s*.5){const e=elem(dmg);hurt(o,dmg,kind==='ice'?{...e,stun:3}:e);if(kind==='bolt')o.stun=1}
     flare(new T.CylinderGeometry(8,8,kind==='wind'?6:1.4,32,1,true),F.c,P.x,kind==='wind'?3:.8,P.z,.6,.5);boom(P.x,1,P.z,F.c,5);shake=.3}
+  else if(kind==='grav')hole(t?t.g.position.x:P.x+dx*11,t?t.g.position.z:P.z+dz*11,dmg);
   else{const x=t?t.g.position.x:P.x+dx*11,z=t?t.g.position.z:P.z+dz*11;
     const drop={fire:()=>new T.DodecahedronGeometry(3,0),ice:()=>new T.ConeGeometry(3.4,9,6),bolt:()=>new T.CylinderGeometry(.5,1.4,30,8),wind:()=>new T.ConeGeometry(4,11,16,1,true)}[kind](),o=add(drop,glowMat(F.c,.9),x,kind==='fire'||kind==='bolt'?24:-3,z,scene,false);if(kind==='wind')o.rotation.x=Math.PI;
     fx.push({o,t:.45,d:.45,own:1,to:kind==='fire'?2:kind==='bolt'?14:4,spin:kind==='wind'?20:3,end:()=>{for(const f of[...foes])if(Math.hypot(f.g.position.x-x,f.g.position.z-z)<9+f.K.s*.5)hurt(f,dmg,elem(dmg));boom(x,1.5,z,F.c,8);shake=.7;snd.play('boom',2);freeze=.07;ground2(x,z)}})}
   info();return true}
+ // хар нүх: 2.4 сек сорж цохиод дэлбэрнэ
+ function hole(x,z,dmg){const g=new T.Group();g.position.set(x,2,z);scene.add(g);const core=ball(1.5,lit('#0a0014'),0,0,0,g,false);
+  const rings=[[2.1,.16,F.c],[2.7,.08,'#ffffff'],[3.5,.05,F.c]].map(([r,w,c],k)=>{const o=add(new T.TorusGeometry(r,w,8,56),glowMat(c,.85),0,0,0,g,false);o.rotation.x=1.25+k*.18;return o});art.glow(F.c,7,0,0,0,g,.45);
+  const bits=Array.from({length:28},(_,k)=>({o:art.glow(k%3?F.c:'#ffffff',.35,0,0,0,g,.95),a:k*2.4,p:k/28,y:(Math.random()-.5)*3}));let age=0,tick=0;
+  const near=()=>[...foes].filter(f=>Math.hypot(f.g.position.x-x,f.g.position.z-z)<12+f.K.s*.5);
+  fx.push({o:g,t:2.4,fn:dt=>{age+=dt;g.scale.setScalar(Math.min(1,age*4));core.scale.setScalar(1+Math.sin(age*18)*.07);rings.forEach((o,k)=>o.rotation.z+=dt*(k%2?-5:7));
+    for(const b of bits){const u=(b.p+age*.9)%1,r=7*(1-u)+.6,a=b.a+u*7;b.o.position.set(Math.cos(a)*r,b.y*(1-u),Math.sin(a)*r)}
+    if((tick-=dt)<=0){tick=.4;for(const f of near()){pull(f,x,z,.5+f.K.s*.4);hurt(f,dmg*.1,{col:F.c,stun:.6})}shake=Math.max(shake,.15)}},
+   end:()=>{for(const f of near())hurt(f,dmg*.7,{col:F.c,stun:1});boom(x,2,z,F.c,8);ground2(x,z);shake=.7;snd.play('boom',2);freeze=.07;g.traverse(o=>{if(o.isMesh){o.geometry.dispose();if(o.material.transparent)o.material.dispose()}})}})}
  function jump(){if(over||dead||jumps>=2)return;jumps++;P.vy=jumps===1?8.5:8;if(P.y<=0)P.y=.001;else boom(P.x,P.y,P.z,'#ffffff',.9);snd.play(jumps===1?'jump':'jump2');squash=-.16;if(jumps===2)flip=.5;else dust(P.x,P.z,5)}
  // ── камер, удирдлага (буудлагатай адил) ──
  const dir=new T.Vector3(),off=new T.Vector3(),pivot=new T.Vector3();
@@ -221,7 +237,7 @@ function fruitGo(kind){const T=THREE,touch=matchMedia('(pointer:coarse)').matche
   if(P.hp<=0&&!dead){dead=2.5;P.hp=0;snd.play('down');tell('💥 Чи унлаа! Энэ арал дээрээ сэргэнэ...',2.4)}
   shots=shots.filter(b=>{b.t-=dt;b.g.position.x+=b.vx*dt;b.g.position.z+=b.vz*dt;if(Math.random()<dt*45)blink(F.c,1.2,b.g.position.x,b.g.position.y,b.g.position.z,.25);if(Math.random()<dt*30)spark(b.g.position.x,b.g.position.y,b.g.position.z,F.c,1,1);
    const hit=foes.find(o=>Math.hypot(o.g.position.x-b.g.position.x,o.g.position.z-b.g.position.z)<.7*o.K.s+.5);
-   if(hit){chain(hit,b.dmg);hurt(hit,b.dmg,elem(b.dmg));boom(b.g.position.x,b.g.position.y,b.g.position.z,F.c,2)}if(hit||b.t<=0){scene.remove(b.g);return false}return true});
+   if(hit){chain(hit,b.dmg);if(kind==='grav'){const{x,z}=hit.g.position;for(const o of[...foes])if(o!==hit&&Math.hypot(o.g.position.x-x,o.g.position.z-z)<8){pull(o,x,z);hurt(o,b.dmg*.4,{col:F.c})}}hurt(hit,b.dmg,elem(b.dmg));boom(b.g.position.x,b.g.position.y,b.g.position.z,F.c,2)}if(hit||b.t<=0){scene.remove(b.g);return false}return true});
   const ended=[];fx=fx.filter(o=>{o.t-=dt;if(o.fn)o.fn(dt,o);if(o.v){o.v.y-=14*dt;o.o.position.addScaledVector(o.v,dt);if(o.o.position.y<.1){o.o.position.y=.1;o.v.set(0,0,0)}}if(o.grow)o.o.scale.multiplyScalar(1+o.grow*dt);if(o.fade)o.o.material.opacity=Math.max(0,o.t/o.d)*o.fade;if(o.to!=null){o.o.position.y+=(o.to-o.o.position.y)*Math.min(1,dt*9);o.o.rotation.y+=o.spin*dt}
    if(o.t>0)return true;if(o.end)ended.push(o.end);scene.remove(o.o);if(o.own){if(o.own===1)o.o.geometry.dispose();o.o.material.dispose()}return false});for(const e of ended)e();
   for(let i=respawn.length;i--;)if((respawn[i].t-=dt)<=0){spawn(respawn[i].k);respawn.splice(i,1)}
