@@ -16,7 +16,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #phone button i svg{width:100%;height:100%;border-radius:21px}#phone button:hover i{transform:scale(1.06)}#phone button:active i{transform:scale(.9)}
 #phone button:focus-visible{outline:3px solid #fff;outline-offset:4px;border-radius:14px}
 #phone .a1 i{background:linear-gradient(#45a6ff,#2440c8)}#phone .a2 i{background:linear-gradient(#7fd8ff,#bfeaff)}#phone .a3 i{background:linear-gradient(#9a9fb8,#4a4f6a)}#phone .a4 i{background:linear-gradient(#ff6b4a,#b01f46)}
-#phone .a8 i{background:linear-gradient(#bfe6ff 0 45%,#2a93b8 45%,#145a86)}#phone .a7 i{background:linear-gradient(#ff9a4a,#d7322a 70%,#4a4d58 70%)}#phone .a6 i{background:linear-gradient(#6fd0ff 0 62%,#55b843 62% 74%,#8a5a36 74%)}#phone .a5 i{background:linear-gradient(#3fce7a,#0d7a4c)}#phone .fold{position:fixed;inset:0;z-index:3;display:grid;place-content:center;gap:18px;justify-items:center;background:#1a1f5ecc;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);animation:ph-pop .2s}#phone .fold>b{font-size:26px;font-weight:800;text-shadow:0 2px 8px #0008}#phone .fold>div{display:grid;grid-template-columns:repeat(3,86px);gap:20px 10px;width:308px;min-height:250px;align-content:start;padding:24px 15px;border-radius:36px;background:#ffffff30}#phone .fold i svg{padding:9px;border-radius:0}
+#phone .a9 i{background:radial-gradient(circle at 50% 30%,#6a4aa8,#12081f)}#phone .a8 i{background:linear-gradient(#bfe6ff 0 45%,#2a93b8 45%,#145a86)}#phone .a7 i{background:linear-gradient(#ff9a4a,#d7322a 70%,#4a4d58 70%)}#phone .a6 i{background:linear-gradient(#6fd0ff 0 62%,#55b843 62% 74%,#8a5a36 74%)}#phone .a5 i{background:linear-gradient(#3fce7a,#0d7a4c)}#phone .fold{position:fixed;inset:0;z-index:3;display:grid;place-content:center;gap:18px;justify-items:center;background:#1a1f5ecc;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);animation:ph-pop .2s}#phone .fold>b{font-size:26px;font-weight:800;text-shadow:0 2px 8px #0008}#phone .fold>div{display:grid;grid-template-columns:repeat(3,86px);gap:20px 10px;width:308px;min-height:250px;align-content:start;padding:24px 15px;border-radius:36px;background:#ffffff30}#phone .fold i svg{padding:9px;border-radius:0}
 #phone i[data-n]::after{content:attr(data-n);position:absolute;right:-7px;top:-7px;min-width:26px;height:26px;padding:0 6px;border-radius:99px;background:#ff3b30;font-size:14px;line-height:26px;text-align:center;text-shadow:none;box-shadow:0 2px 6px #0006}
 #phone .a3 i::after{content:'🔒';position:absolute;right:-6px;top:-6px;font-size:15px;background:#fff;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;box-shadow:0 2px 6px #0006}
 #phone .toast{margin:22px auto 0;min-height:38px;font-weight:800;font-size:15px;text-align:center}#phone .toast span{display:inline-block;background:#000a;border-radius:99px;padding:9px 18px;animation:ph-pop .25s}
@@ -26,10 +26,10 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #tophone{position:fixed;left:10px;top:10px;z-index:2;border:2px solid #fff8;border-radius:99px;background:#16265ccc;color:#fff;font:800 14px Rubik,system-ui,sans-serif;padding:9px 16px;cursor:pointer}
 @media (max-width:699px){#phone .apps{grid-template-columns:repeat(3,96px);gap:22px 10px}}
 @media (min-width:700px){#phone .apps{grid-template-columns:repeat(auto-fit,130px);gap:30px 22px}#phone .apps i{width:100px;height:100px;border-radius:26px}#phone .apps button{font-size:15px}}
-#cards [data-g=g12],#cards [data-g=g13],#cards [data-g=g14],#cards [data-g=g15],#cards [data-g=g16],#start #rename,#start #exit{display:none!important}
+#cards [data-g=g12],#cards [data-g=g13],#cards [data-g=g14],#cards [data-g=g15],#cards [data-g=g16],#cards [data-g=g17],#start #rename,#start #exit{display:none!important}
 </style>`);
 const app=(cls,id,icon,name)=>`<button type="button" class="${cls}" id="${id}"><i>${icon}</i>${name}</button>`;
-document.body.insertAdjacentHTML('beforeend',`<div id="phone"><div class="clk"><b></b><small></small></div><div class="apps">${app('a1','ap-games',crown,'Тоглоомшгээ')}${app('a2','ap-fruit',isle,'Жимсний Арал')}${app('a4','ap-shoot',gun,'Mongol-D')}${app('a6','ap-arena','<span style="font-size:46px">🧱</span>','Блок Арена 3D')}${app('a7','ap-race','<span style="font-size:46px">🏎️</span>','Говийн Уралдаан')}${app('a8','ap-fish','<span style="font-size:46px">🎣</span>','Загас барих')}${app('a5','ap-dad',dad,'Аавын тоглоом')}${app('a3','ap-soon',soon,'Тун удахгүй')}</div><p class="toast" role="status"></p><div class="dock">${app('','ap-top','<span style="line-height:1">🏆</span>','Жагсаалт')}${app('','ap-me','<span class="me">😎</span>','Профайл')}</div></div>`);
+document.body.insertAdjacentHTML('beforeend',`<div id="phone"><div class="clk"><b></b><small></small></div><div class="apps">${app('a1','ap-games',crown,'Тоглоомшгээ')}${app('a2','ap-fruit',isle,'Жимсний Арал')}${app('a4','ap-shoot',gun,'Mongol-D')}${app('a6','ap-arena','<span style="font-size:46px">🧱</span>','Блок Арена 3D')}${app('a7','ap-race','<span style="font-size:46px">🏎️</span>','Говийн Уралдаан')}${app('a8','ap-fish','<span style="font-size:46px">🎣</span>','Загас барих')}${app('a9','ap-night','<span style="font-size:46px">👻</span>','Шөнийн сургууль')}${app('a5','ap-dad',dad,'Аавын тоглоом')}${app('a3','ap-soon',soon,'Тун удахгүй')}</div><p class="toast" role="status"></p><div class="dock">${app('','ap-top','<span style="line-height:1">🏆</span>','Жагсаалт')}${app('','ap-me','<span class="me">😎</span>','Профайл')}</div></div>`);
 $('intro').insertAdjacentHTML('afterbegin','<button type="button" id="tophone">‹ Нүүр дэлгэц</button>');
 const ph=$('phone'),p=s=>ph.querySelector(s),days=['Ням','Даваа','Мягмар','Лхагва','Пүрэв','Баасан','Бямба'];
 let cur='',tm;
@@ -43,6 +43,7 @@ $('ap-shoot').onclick=()=>open('shoot','g12');
 $('ap-arena').onclick=()=>open('arena','g14');
 $('ap-race').onclick=()=>open('race','g15');
 $('ap-fish').onclick=()=>open('fish','g16');
+$('ap-night').onclick=()=>open('night','g17');
 $('ap-top').onclick=()=>open('top','top');
 $('ap-me').onclick=()=>$('rename').click();
 const toast=t=>{clearTimeout(tm);p('.toast').innerHTML=`<span>${t}</span>`;tm=setTimeout(()=>p('.toast').textContent='',1800)};
@@ -67,6 +68,6 @@ $('ap-dad').onclick=showDad;dadNews();setInterval(()=>{if(!ph.hidden&&!document.
 const inq=new URLSearchParams(location.search),inv=inq.get('dad');if(inv){put('dad:join',inv.slice(0,8));history.replaceState(null,'',location.pathname);openDad(inq.get('t'))}
 $('tophone').onclick=home;
 // апп-аас гарахад нүүр дэлгэц рүү буцна
-for(const id of['back','homebtn','gx'])$(id).addEventListener('click',()=>{if(cur==='fruit'||cur==='shoot'||cur==='arena'||cur==='race'||cur==='fish'||cur==='top')home()});
+for(const id of['back','homebtn','gx'])$(id).addEventListener('click',()=>{if(cur==='fruit'||cur==='shoot'||cur==='arena'||cur==='race'||cur==='fish'||cur==='night'||cur==='top')home()});
 $('pclose').addEventListener('click',()=>{if(!ph.hidden)tick()});
 tick();setInterval(tick,5000)})();

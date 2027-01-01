@@ -35,6 +35,7 @@
 | public/games/race/race.js | Говийн Уралдаан: 3D машин уралдаан |
 | public/games/race/fx.js | Уралдааны машин, орчин, эффект, хөгжим |
 | public/games/fish/fish.js | Загас барих: 3D нуур, гол дээр дэгээ хаяж загас цуглуулна |
+| public/games/school/school.js | Шөнийн сургууль: 3D аймшгийн тоглоом |
 | public/games/fruits/fruits.js | Жимсний Арал |
 | public/games/fruits/hero.js | Жимсний Арлын дүрүүд: баатар, дээрэмчин, хаадын өнгө, малгай, хуяг |
 | public/games/fruits/stage.js | Жимсний Арлын баатар сонгох дэлгэц |
