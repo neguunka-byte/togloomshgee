@@ -150,7 +150,7 @@ const ground=add(new T.PlaneGeometry(W*C,H*C),GFX.groundMat);ground.rotation.x=-
  function refill(u){u.mag[1]=BW[1].mag;if(u.me){if(u.w===1)u.reload=0;tell('🔫 Гар буу авлаа — сум дүүрлээ',1.4);beep(700,1300,.15,'triangle',.08);hud()}}
  function pickup(u,id){const d=drops.find(d=>d.id===id);if(!d||u.hp<=0||Math.hypot(u.x-d.x,u.z-d.z)>2.4||phase==='buy')return;if(d.w===1){delDrop(d);refill(u);return}const old=u.prim;delDrop(d);if(old)addDrop(++dropN,old,d.x,d.z);u.prim=d.w;u.mag[d.w]=BW[d.w].mag;equip(u,d.w);if(u.me){prog=0;tell(`🔫 ${BW[d.w].n} авлаа`,1.4);beep(700,1300,.15,'triangle',.08);hud()}}
  function takeGun(){if(me.hp<=0||over||phase==='buy')return;const d=nearDrop(me);if(!d)return;if(guest){if(clock>pickT){pickT=clock+.5;R.send({t:'pick',i:d.id});if(d.w===1)refill(me)}}else pickup(me,d.id)}
- function pickStep(){const d=me.hp>0&&phase!=='buy'?nearDrop(me):null;pkB.hidden=!d||d.w===1;if(d){const t=`🔫 ${BW[d.w].n} авах${touch?'':' (E)'}`;if(pkB.textContent!==t)pkB.textContent=t;if(!me.prim||d.w===1)takeGun()}
+ function pickStep(){const d=me.hp>0&&phase!=='buy'?nearDrop(me):null;pkB.hidden=!d||d.w===1;if(d){const t=`🔫 ${BW[d.w].n} авах${touch?'':' (E)'}`;if(pkB.textContent!==T(t))pkB.textContent=t;if(!me.prim||d.w===1)takeGun()}
   if(!guest&&phase!=='buy')for(const u of units){if(u.me||u.pid||u.hp<=0)continue;const g=nearDrop(u);if(g&&BW[g.w].price>BW[u.prim].price)pickup(u,g.id)}}
  // ── гэмтээх ──
  const feedAdd=(a,b,head)=>{const d=document.createElement('div');d.innerHTML=`<b class="t${a.team}"></b> ${head?'💥':'🔫'} <b class="t${b.team}"></b>`;const t=d.querySelectorAll('b');t[0].textContent=a.name;t[1].textContent=b.name;feed.prepend(d);while(feed.children.length>4)feed.lastChild.remove();setTimeout(()=>d.remove(),4500)};
@@ -233,7 +233,7 @@ const ground=add(new T.PlaneGeometry(W*C,H*C),GFX.groundMat);ground.rotation.x=-
  q('.x').onclick=()=>{quit();$('back').click()};
  if(R)R.game={stop:()=>quit(true),msg:hostMsg,snap,join,left};
  // ── дэлгэцийн мэдээлэл ──
- const set=(e,t)=>{if(e.textContent!==t)e.textContent=t},top=q('.top'),stat=q('.stat').children,ammo=q('.ammo'),clk=q('.clock'),prg=q('.prog'),buyB=q('.buy'),zm=q('.zm');
+ const set=(e,t)=>{if(e.textContent!==T(t))e.textContent=t},top=q('.top'),stat=q('.stat').children,ammo=q('.ammo'),clk=q('.clock'),prg=q('.prog'),buyB=q('.buy'),zm=q('.zm');
  function hud(){if(duel)for(const t of[0,1]){const n=units.find(u=>u.team===t),l=top.children[t*2].firstChild;if(n&&l.nodeValue!==n.name)l.nodeValue=n.name}set(top.children[0].querySelector('b'),String(score[0]));set(top.children[2].querySelector('b'),String(score[1]));const t=Math.max(0,Math.ceil(phase==='planted'?bomb.t:pt));set(clk.firstChild,phase==='planted'?`💣 ${t}`:`${t/60|0}:${String(t%60).padStart(2,'0')}`);set(clk.lastChild,phase==='buy'?'Буу авах':`👤${alive(0)} : ${alive(1)}👤`);clk.classList.toggle('hot',phase==='planted');
   set(stat[0],`❤ ${Math.ceil(me.hp)}`);set(stat[1],me.armor?'🦺':'—');set(stat[2],`$${me.money}`);const G=BW[me.w||0];set(ammo,me.hp<=0?'👁 Ажиглаж байна':!me.w?'🔪 Хутга':me.reload?'🔄 ...':`${G.s} ${me.mag[me.w]}/${G.mag}${bomb.carrier===me?' 💣':''}`);buyB.hidden=phase!=='buy';zm.hidden=me.w!==5||me.hp<=0}
  function radar(){const k=264/W;mm.clearRect(0,0,264,248);mm.fillStyle='#10152ee0';mm.fillRect(0,0,264,248);mm.fillStyle=MP.map;for(let z=0;z<H;z++)for(let x=0;x<W;x++)if(open[z*W+x])mm.fillRect(x*k,z*k,k+.5,k+.5);

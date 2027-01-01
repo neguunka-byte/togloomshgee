@@ -205,7 +205,7 @@ function go(net){const T=THREE,pub=!!net?.pub,lv=pub?0:level,L=LV[lv],touch=matc
   else if(slot===1){me.cd=.7;swing=.25;shoot(eye(),dir(),me)}
   else if(slot===2){const h=ray(4.5);swing=.25;if(h&&(h.c[1]>0)){fx.burst(...h.c,[['#73d658','#8a5a36','#a6aab4','#80592f','#46ad52','#dcae60'][at(...h.c)],'#6a4022'],16,2.4,.15);blocks.delete(key(...h.c));dirty=true;net?.send({t:'buy',c:h.c,v:null});planks=Math.min(64,planks+1);beep(160,60,.08);hud()}}
   else use()}
- function note(t){msg(t);setTimeout(()=>{if(q('.msg').textContent===t)msg('')},900)}
+ function note(t){msg(t);setTimeout(()=>{if(q('.msg').textContent===T(t))msg('')},900)}
  function use(){if(slot===3){if(!apples)note('Алим дууслаа');else if(me.hp>=20)note('Амь дүүрэн байна 🍎');else if(!eat){eat=1;note('Идэж байна...');beep(300,380,.2)}}else if(slot===1)attack();else place()}
  // --- бот: ойртох, үсрэх, ангал дээгүүр блок тавих, цохих, харвах
  function think(dt){const dx=me.x-bot.x,dz=me.z-bot.z,d=Math.hypot(dx,dz)||1,ux=dx/d,uz=dz/d;bot.av.g.rotation.y=Math.atan2(ux,uz);

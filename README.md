@@ -31,6 +31,9 @@
 | public/games/shooter/ub.js | 3D Буудлагын Улаанбаатар төв газрын зураг |
 | public/games/arena/arena.js | Блок Арена 3D: бот, найзтайгаа 1:1, нийтийн сервер |
 | public/games/arena/fx.js | Блок Аренагийн орчин, гоёл |
+| public/js/i18n.js | Монгол / English хоёр хэл: орчуулга, хэл солих товч |
+| public/games/race/race.js | Говийн Уралдаан: 3D машин уралдаан |
+| public/games/race/fx.js | Уралдааны машин, орчин, эффект, хөгжим |
 | public/games/fruits/fruits.js | Жимсний Арал |
 | public/games/fruits/hero.js | Жимсний Арлын дүрүүд: баатар, дээрэмчин, хаадын өнгө, малгай, хуяг |
 | public/games/fruits/stage.js | Жимсний Арлын баатар сонгох дэлгэц |

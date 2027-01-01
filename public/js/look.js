@@ -74,7 +74,7 @@ pix2('gs',()=>pix($('st'),'star'));$('st').addEventListener('pointerdown',()=>{i
 pix2('gc',()=>{pix($('cookie'),'cookie');document.querySelectorAll('#shop .item i,main .item i').forEach(i=>{const k=i.textContent;if(PIC_OF[k])pix(i,k)})});$('cookie').addEventListener('click',()=>snd.play('eat',0,.06));
 // 🔢 авдар: зөв таавал нээгдэнэ
 const ch=document.createElement('div');ch.id='chst';$('num').prepend(ch);pix2('gn',()=>{ch.className='';pix(ch,'chest')});
-$('gf').addEventListener('submit',()=>setTimeout(()=>{const ok=$('gr').textContent.startsWith('Зөв');ch.classList.remove('no','yes');void ch.offsetWidth;ch.classList.add(ok?'yes':'no');if(ok){pix(ch,'open');const r=ch.getBoundingClientRect();burst(r.x+r.width/2,r.y+r.height/2,30,160)}else snd.play('no')}));
+$('gf').addEventListener('submit',()=>setTimeout(()=>{const ok=$('gr').textContent.startsWith(T('Зөв'));ch.classList.remove('no','yes');void ch.offsetWidth;ch.classList.add(ok?'yes':'no');if(ok){pix(ch,'open');const r=ch.getBoundingClientRect();burst(r.x+r.width/2,r.y+r.height/2,30,160)}else snd.play('no')}));
 function pix2(id,f){$(id).addEventListener('click',f)}
 // Ямар ч замаар гарсан ая зогсоно
 setInterval(()=>{if(now&&($('intro').style.display==='flex'||!$('phone')?.hidden))quit()},600);
