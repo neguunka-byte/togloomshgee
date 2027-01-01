@@ -111,7 +111,7 @@ export class Room extends DurableObject {
     try { d = JSON.parse(msg); } catch (e) { return; }
     if (!d || typeof d.t !== 'string') return;
     if (!me.host) {
-      if (!['team', 'in', 'hit', 'shot', 'buy'].includes(d.t)) return;
+      if (!['team', 'in', 'hit', 'shot', 'buy', 'pick'].includes(d.t)) return;
       this.peers().find(p => p.host)?.ws.send(JSON.stringify({ ...d, from: me.id }));
     } else for (const p of this.peers()) if (!p.host && (!d.to || d.to === p.id)) p.ws.send(msg);
   }
