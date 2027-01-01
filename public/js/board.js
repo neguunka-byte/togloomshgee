@@ -1,0 +1,3 @@
+// 🏆 Шилдэг жагсаалт
+function board(){save();say('🏆 Шилдэг 10');let r=[];try{r=Object.keys(localStorage).filter(k=>k.startsWith('ck:')&&k!=='ck:guest').map(k=>[k.slice(3).split(', ')[0],JSON.parse(localStorage.getItem(k)).pt||0,k.slice(3)===uid]).sort((a,b)=>b[1]-a[1])}catch(e){}$('mb').style.gridTemplateColumns='1fr';$('mb').innerHTML='';r.slice(0,10).forEach(([n,p,me],i)=>{const d=document.createElement('div');d.className='item';d.style.margin=0;if(me)d.style.outline='3px solid var(--btn)';d.textContent=`${['🥇','🥈','🥉'][i]||i+1+'.'} ${n[0].toUpperCase()+n.slice(1)}: ${p} оноо`;$('mb').append(d)})}
+$('top').onclick=()=>{const run=()=>{view('mini');board()};$('mr').onclick=run;run()};

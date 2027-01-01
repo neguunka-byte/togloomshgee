@@ -1,0 +1,70 @@
+// ⚔️ Блок тулаан: бот-той 1:1
+(()=>{
+const cv=$('pc'),c=cv.getContext('2d'),W=720,H=360,G=300,K={};
+const LV=[{n:'Амархан',sp:2,think:700,hit:.45,block:.05},{n:'Дунд',sp:2.8,think:420,hit:.7,block:.3},{n:'Хэцүү',sp:3.4,think:240,hit:.9,block:.55}];
+let me,bot,lv=1,wins,lose,round,state='idle',msg,until=0,arrows,raf,prev,acc;
+const man=(x,f,shirt,skin)=>({x,y:G,vy:0,f,shirt,skin,hp:20,cd:0,swing:0,block:false,w:1,apples:4,eat:0});
+function start(){me=man(160,1,'#e8456b','#ffd39b');bot=man(560,-1,'#6b6f80','#b8c0cc');arrows=[];state='wait';msg='Round '+round;until=90;for(const k in K)delete K[k]}
+function ready(){wins=0;lose=0;round=1;start();state='menu';msg='Блок тулаан';cancelAnimationFrame(raf);prev=performance.now();acc=0;raf=requestAnimationFrame(loop)}
+function match(){ready();state='wait';msg='Round 1'}
+const play=()=>{match();weapon(1)};
+// PLAY товч: canvas дээрх байрлал
+function onPlay(e){const r=cv.getBoundingClientRect(),k=Math.min(r.width/W,r.height/H),x=(e.clientX-r.left-(r.width-W*k)/2)/k,y=(e.clientY-r.top-(r.height-H*k)/2)/k;return x>=250&&x<=470&&y>=165&&y<=235}
+function hurt(a,b,dmg){const front=b.f===Math.sign(a.x-b.x);if(b.block&&front)dmg=Math.ceil(dmg/4);b.hp=Math.max(0,b.hp-dmg);b.x+=Math.sign(b.x-a.x||1)*(b.block?10:26);b.eat=0}
+function attack(a,b){if(a.cd>0||a.block||a.eat>0)return;
+ if(a.w===1){a.cd=a===me?0:32;a.swing=12;const d=(b.x-a.x)*a.f;if(d>-10&&d<70&&Math.abs(a.y-b.y)<50){const crit=a.y<G&&a.vy>0;hurt(a,b,crit?6:3)}}
+ else if(a.w===2){a.cd=55;arrows.push({x:a.x+a.f*18,y:a.y-40,vx:a.f*9,vy:-1.2,a,b})}
+ else if(a.apples>0&&a.hp<20){a.cd=50;a.eat=45}}
+function move(p,dx,jump){if(p.block||p.eat>0)dx*=.35;p.x=Math.max(20,Math.min(W-20,p.x+dx));if(jump&&p.y>=G)p.vy=-10;p.vy+=.55;p.y+=p.vy;if(p.y>=G){p.y=G;p.vy=0}
+ if(p.cd>0)p.cd--;if(p.swing>0)p.swing--;if(p.eat>0&&--p.eat===0){p.apples--;p.hp=Math.min(20,p.hp+6)}}
+let plan={dx:0,jump:false},wait=0;
+function think(){const L=LV[lv],d=me.x-bot.x,far=Math.abs(d);bot.f=d>0?1:-1;
+ if(--wait<=0){wait=L.think/16;plan={dx:0,jump:false};bot.block=false;
+  if(bot.hp<9&&bot.apples&&lv>0&&far>120){bot.w=3;attack(bot,me)}
+  else if(far>220&&lv===2&&Math.random()<.6){bot.w=2;attack(bot,me)}
+  else{bot.w=1;if(far<80&&me.swing>0&&Math.random()<L.block)bot.block=true;else if(far>55)plan.dx=bot.f*L.sp;plan.jump=Math.random()<lv*.12}}
+ if(bot.w===1&&!bot.block&&far<62&&bot.cd===0){if(Math.random()<L.hit)attack(bot,me);else bot.cd=20}}
+function step(){
+ if(state==='wait'){if(--until<=0)state='fight';return}
+ if(state==='over'){if(--until<=0){round++;start()}return}
+ if(state!=='fight')return;
+ const dx=(K.r?3.4:0)-(K.l?3.4:0);if(dx)me.f=Math.sign(dx);else me.f=bot.x>me.x?1:-1;
+ me.block=!!K.b;think();move(me,dx,K.j);move(bot,plan.dx,plan.jump);plan.jump=false;
+ for(const a of arrows){a.x+=a.vx;a.y+=a.vy;a.vy+=.08;if(!a.done&&Math.abs(a.x-a.b.x)<16&&a.y>a.b.y-66&&a.y<a.b.y){hurt(a.a,a.b,4);a.done=true}}
+ arrows=arrows.filter(a=>!a.done&&a.x>0&&a.x<W&&a.y<G);
+ if(me.hp<=0||bot.hp<=0){const won=bot.hp<=0;won?wins++:lose++;
+  if(wins===2||lose===2){state='done';msg=wins===2?'Та яллаа! 🏆':'Бот яллаа';if(wins===2){s.bw=(s.bw||0)+1;s.m+=50*(lv+1);win(10*(lv+1))}else{s.bl=(s.bl||0)+1;save()}}
+  else{state='over';until=100;msg=won?'Round авлаа!':'Round алдлаа'}}}
+const R=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
+function drawMan(p){c.save();c.translate(p.x,p.y);c.scale(p.f,1);
+ R(-14,-64,28,28,p.skin);R(4,-54,7,7,'#222');R(-16,-36,32,24,p.shirt);R(-13,-12,11,12,'#2b2340');R(2,-12,11,12,'#2b2340');
+ const sx=p.block?12:-30;R(sx,-40,18,34,'#8a5a2b');R(sx+3,-37,12,28,'#c98f4e');
+ if(p.w===1){if(p.swing>6){R(16,-30,42,7,'#dfe8f0')}else{R(16,-58,7,36,'#dfe8f0');R(12,-26,15,5,'#8a5a2b')}}
+ else if(p.w===2){c.strokeStyle='#c9a227';c.lineWidth=4;c.beginPath();c.arc(14,-28,18,-1.4,1.4);c.stroke()}
+ else{c.fillStyle='#d62839';c.beginPath();c.arc(24,p.eat?-46:-24,8,0,7);c.fill()}
+ c.restore()}
+// 10 зүрх: нэг зүрх = 2 ам
+const HEART=['0110110','1111111','1111111','0111110','0011100','0001000'];
+function hearts(x,hp){for(let i=0;i<10;i++){const full=hp-i*2;for(let r=0;r<6;r++)for(let q=0;q<7;q++)if(HEART[r][q]==='1')R(x+i*23+q*3,34+r*3,3,3,full>=2||(full===1&&q<4)?'#d62839':'#55606b')}}
+function draw(){R(0,0,W,H,'#8fd3ff');for(let x=0;x<W;x+=40){R(x,G,39,12,'#57b04a');R(x,G+12,39,48,'#9a6b42')}
+ drawMan(me);drawMan(bot);for(const a of arrows)R(a.x-10,a.y,20,3,'#5b3b1a');
+ c.font='800 18px Rubik,sans-serif';c.textBaseline='middle';
+ for(const[p,x,n]of[[me,16,get('nick')||'Чи'],[bot,W-244,'Бот ('+LV[lv].n+')']]){c.fillStyle='#2b2340';c.textAlign='left';c.fillText(n+'  🍎'+p.apples,x,20);hearts(x,p.hp)}
+ c.textAlign='center';c.fillStyle='#2b2340';c.fillText(`Round ${round}   ${wins} : ${lose}`,W/2,20);
+ if(state!=='fight'){c.font='800 40px Rubik,sans-serif';c.fillText(msg,W/2,130)}
+ if(state==='menu'||state==='done'){R(250,171,220,70,'#1c5c30');R(250,165,220,70,'#2f9e4f');c.fillStyle='#fff';c.font='800 36px Rubik,sans-serif';c.fillText('▶ PLAY',W/2,201)}}
+function loop(t){if($('pvp').hidden||$('home').hidden)return;raf=requestAnimationFrame(loop);acc+=Math.min(t-prev,100);prev=t;while(acc>=16){step();acc-=1000/60}draw()}
+const weapon=n=>{if(me)me.w=n;document.querySelectorAll('[data-w]').forEach(b=>b.style.outline=+b.dataset.w===n?'3px solid var(--ink)':'')};
+const keys={a:'l',d:'r',ф:'l',б:'r',arrowleft:'l',arrowright:'r',' ':'j',w:'j',arrowup:'j',shift:'b'};
+['keydown','keyup'].forEach(ev=>addEventListener(ev,e=>{if($('pvp').hidden||$('home').hidden)return;const down=ev==='keydown',byCode={KeyA:'a',KeyD:'d',KeyW:'w'}[e.code],k=keys[byCode||e.key.toLowerCase()];
+ if(k){e.preventDefault();K[k]=down}else if(down&&e.key==='Enter'&&(state==='menu'||state==='done')){e.preventDefault();play()}else if(down&&e.code==='KeyF'){e.preventDefault();if(!e.repeat&&state==='fight')attack(me,bot)}else if(down&&'123'.includes(e.key))weapon(+e.key)}));
+cv.onpointerdown=e=>{e.preventDefault();if(state==='menu'||state==='done'){if(e.button===0&&onPlay(e))play()}else if(e.button===2)K.b=true;else if(state==='fight')attack(me,bot)};
+cv.onpointerup=cv.onpointerleave=e=>{if(e.button===2||e.type==='pointerleave')K.b=false};
+cv.oncontextmenu=e=>e.preventDefault();
+document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;b.onpointerdown=()=>{if(k==='x'){if(state==='fight')attack(me,bot)}else K[k]=true};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>K[k]=false;b.oncontextmenu=e=>e.preventDefault()});
+document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{weapon(+b.dataset.w);b.blur()});
+document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{lv=+b.dataset.lv;document.querySelectorAll('[data-lv]').forEach(x=>x.style.outline=x===b?'3px solid var(--ink)':'');b.blur();ready();weapon(1)});
+$('g6').onclick=()=>{view('pvp');document.querySelector(`[data-lv="${lv}"]`).click()};
+$('pr').onclick=e=>{e.target.blur();match();weapon(1)};
+window.pvp=()=>({me,bot,state,wins,lose});
+})();

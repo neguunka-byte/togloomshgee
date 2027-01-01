@@ -1,5 +1,21 @@
-{
-  "name": "weathered-sun-fac2",
-  "compatibility_date": "2026-12-17",
-  "assets": { "directory": "./public" }
-}
+# Тоглоомшгээ
+
+| Файл | Юу байдаг вэ |
+|---|---|
+| public/index.html | Харагдац: нүүр хуудас, товчнууд, өнгө |
+| public/js/core.js | Мөнгө, оноо, хадгалалт |
+| public/js/menu.js | Дэлгэц солих |
+| public/js/account.js | Нүүр хуудас, account, дэвсгэр зураг |
+| public/js/start.js | Эхлүүлэх, тоглогчийн нэр, профайл |
+| public/games/cookie/cookie.js | 🍪 Cookie дэлгүүр |
+| public/games/guess/guess.js | 🔢 Тоо таах |
+| public/games/stars/stars.js | ⭐ Од барих |
+| public/games/block/block.js | 🧱 Блок үсрэгч |
+| public/games/xo/xo.js | ❌ X ба O |
+| public/games/rps/rps.js | ✂️ Хайч чулуу даавуу |
+| public/games/pairs/pairs.js | 🧠 Хос олох |
+| public/games/sums/sums.js | ➕ Тоо бодох |
+| public/games/fast/fast.js | ⚡ Хурдан дар |
+| public/js/mini.js | Жижиг тоглоомуудын нийтлэг хэсэг |
+| public/js/board.js | 🏆 Шилдэг жагсаалт |
+| public/games/pvp/pvp.js | ⚔️ Блок тулаан |
