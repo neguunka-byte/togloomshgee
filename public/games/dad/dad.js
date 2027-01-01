@@ -40,6 +40,13 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 #dad .sq .p{filter:drop-shadow(0 3px 2px #0007);transition:transform .16s cubic-bezier(.3,1.6,.5,1),filter .16s}#dad .sq.sel .p{transform:translateY(-9%) scale(1.12);filter:drop-shadow(0 9px 6px #0008)}#dad .sq.to::after{animation:dadto 1.1s ease-in-out infinite alternate}@keyframes dadto{to{transform:scale(1.18)}}#dad .sq.ck::before{animation:dadck .5s ease-in-out infinite alternate}@keyframes dadck{to{opacity:.45}}
 #dad .bd{filter:drop-shadow(0 12px 16px #0008)}#dad .b{transition:transform .09s}#dad .dsh>div{animation:dadin .28s cubic-bezier(.2,1.4,.4,1)}@keyframes dadin{from{transform:scale(.8);opacity:0}}#dad .pl.t{animation:dadt 1.3s ease-in-out infinite alternate}@keyframes dadt{to{box-shadow:inset 0 0 0 2px #f0c24b,0 0 18px #f0c24b88}}
 @media(prefers-reduced-motion:reduce){#dad *{animation:none!important}}
+/* хөлгийн 3 хэмжээ: w = энгийн, w s2 = том, w s3 = дэлгэц дүүрэн. Хэвтээ дэлгэцэд нэр, товч нь хөлгийн хажууд гарна */
+#dad .top .i{padding:12px 8px;min-width:38px;white-space:nowrap}@media(max-width:350px),(min-aspect-ratio:4/3) and (max-width:720px){#dad .s1 h1,#dad .s2 h1,#dad .s3 h1{display:none}}
+#dad .s2,#dad .s3{max-width:none;gap:8px;padding:calc(6px + env(safe-area-inset-top,0px)) 7px 12px}#dad .s2{padding-left:4px;padding-right:4px}#dad .s3{padding-left:0;padding-right:0;gap:6px}#dad .s3>:not(.bd){margin-left:10px;margin-right:10px}
+#dad .s2 .bd{width:min(100%,calc(100dvh - 240px));border-width:10px}#dad .s3 .bd{width:min(100%,calc(100dvh - 175px));border:5px solid #8f1d22;border-image:none;box-shadow:0 0 0 2px #f0c24b}
+@media(min-aspect-ratio:4/3){#dad .s2,#dad .s3{--b:min(82dvh,100vw - 260px);display:grid;grid-template:"b t" auto "b o" auto "b s" 1fr "b m" auto "b a" auto/var(--b) minmax(0,340px);gap:10px 16px;justify-content:center;align-content:center;min-height:100dvh;padding:8px max(8px,env(safe-area-inset-right,0px)) 8px max(8px,env(safe-area-inset-left,0px))}#dad .s3{--b:min(100dvh - 16px,100vw - 260px)}
+#dad .s2>:nth-child(n),#dad .s3>:nth-child(n){margin:0}#dad .s2>:nth-child(1),#dad .s3>:nth-child(1){grid-area:t}#dad .s2>:nth-child(2),#dad .s3>:nth-child(2){grid-area:o}#dad .s2>:nth-child(4),#dad .s3>:nth-child(4){grid-area:m}#dad .s2>.st,#dad .s3>.st{grid-area:s;align-self:center}#dad .s2>:nth-child(6),#dad .s3>:nth-child(6){grid-area:a}
+#dad .s2 .bd,#dad .s3 .bd{grid-area:b;width:var(--b);min-width:0;align-self:center;border:clamp(14px,3.4vmin,26px) solid #8f1d22;border-image:var(--fr) 30 round;box-shadow:0 0 0 2px #f0c24b}}
 #dad .msg{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9;background:#000d;border-radius:14px;padding:12px 18px;max-width:90vw;text-align:center}
 </style>`);
 
@@ -47,9 +54,12 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 const h = (tag, p = {}, ...kids) => { const e = document.createElement(tag); for (const k in p) if (k === 'html') e.innerHTML = p[k]; else if (k.startsWith('on')) e.addEventListener(k.slice(2), p[k]); else if (k === 'disabled') e.disabled = p[k]; else e.setAttribute(k === 'cls' ? 'class' : k, p[k]); e.append(...kids.flat().filter(x => x || x === 0)); return e; };
 const btn = (t, f, cls = '', p = {}) => h('button', { type: 'button', cls: 'b ' + cls, onclick: f, ...p }, t);
 // дуу асаах, унтраах
-const mute = () => { const b = btn(shSound ? '🔊' : '🔇', () => { sndToggle(); b.textContent = shSound ? '🔊' : '🔇'; }, 'g', { 'aria-label': 'Дуу' }); return b; };
+const mute = () => { const b = btn(shSound ? '🔊' : '🔇', () => { sndToggle(); b.textContent = shSound ? '🔊' : '🔇'; }, 'g i', { 'aria-label': 'Дуу' }); return b; };
 const ic = (html, cls = 'ic') => h('span', { cls, html });
 const root = h('div', { id: 'dad', hidden: '', role: 'region', 'aria-label': 'Шатар, даам' }), page = h('div', { cls: 'w' }); root.append(page); document.body.append(root);
+// хөлгийн хэмжээ: 1 → 2 → 3 → 1, төхөөрөмж дээрээ санана
+const SIZE = ['', 'Энгийн', 'Том', 'Дэлгэц дүүрэн']; let size = Math.min(3, Math.max(1, +get('dad:size') || 1));
+const sizeBtn = () => btn('🔍' + size, () => { size = size % 3 + 1; put('dad:size', String(size)); board(pos()); root.scrollTop = 0; page.querySelector('.zm')?.focus({ preventScroll: true }); }, 'g i zm', { 'aria-label': 'Хөлгийн хэмжээ: ' + SIZE[size] });
 let msgT; const toast = t => { root.querySelector('.msg')?.remove(); const m = h('div', { cls: 'msg', role: 'status' }, t); root.append(m); clearTimeout(msgT); msgT = setTimeout(() => m.remove(), 3500); };
 let sheetEl; const closeSheet = () => { sheetEl?.remove(); sheetEl = null; inviting = null; };
 const sheet = (...kids) => { closeSheet(); sheetEl = h('div', { cls: 'dsh', role: 'dialog', 'aria-modal': 'true', onclick: e => { if (e.target === sheetEl) closeSheet(); } }, h('div', {}, ...kids)); root.append(sheetEl); sheetEl.querySelector('button')?.focus({ preventScroll: true }); };
@@ -112,7 +122,7 @@ function lobby() {
       btn('Тоглох', () => challenge(f.u, app)), h('button', { type: 'button', cls: 'x', 'aria-label': f.name + '-г найзаас хасах', onclick: () => sheet(h('p', { cls: 'big' }, 'Найзаас хасах уу?'), h('p', {}, f.name + ' жагсаалтаас хасагдана. Дахин найз болохын тулд шинээр урина.'), h('div', { cls: 'two' }, btn('Үгүй', closeSheet), btn('Хасах', async () => { closeSheet(); const r = await call('unfriend', { to: f.u }); if (r.error) toast(ERR[r.error] || ERR.net); refresh(); }, 'r'))) }, '✕')))));
     if (end.length) out.push(h('h2', {}, 'Сүүлийн тоглолтууд'), h('div', { cls: 'list' }, end.map(g => h('button', { type: 'button', cls: 'c row', style: 'padding:8px 12px', onclick: () => openGame(g) }, ic(ICON[g.game]()), h('span', { cls: 'gr', style: 'text-align:left' }, h('span', { cls: 'nm' }, g.opp.name), h('small', {}, result(g))), diff(g.dr)))));
   }
-  page.replaceChildren(...out);
+  page.className = 'w'; page.replaceChildren(...out);
 }
 const result = g => !g.win ? 'Тэнцсэн' : g.win === g.me ? 'Хожсон' : 'Хожигдсон';
 const diff = d => h('span', { cls: 'rn ' + (d > 0 ? 'up' : d < 0 ? 'dn' : '') }, (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d));
@@ -221,7 +231,8 @@ function board(P, moved) {
     else acts.push(btn(g.offer === 'me' ? 'Тэнцээ санал болгосон' : '🤝 Тэнцэх үү?', () => send('draw'), 'g', { disabled: !!g.offer || !g.canOffer }), btn(g.list.length < 2 ? 'Цуцлах' : 'Бууж өгөх', () => giveUp(), 'g'));
     if (!g.left && g.turn !== g.me) acts.unshift(btn(g.list.length < 2 ? 'Цуцлах' : 'Хожлоо авах', () => send('claim')));
   }
-  page.replaceChildren(h('div', { cls: 'top' }, btn('‹ Буцах', toLobby, 'g'), h('h1', {}, NAME[g.game]), h('div', { cls: 'row', style: 'gap:6px' }, mute(), btn('⇅', () => { flip = !flip; board(pos()); }, 'g', { 'aria-label': 'Хөлгийг эргүүлэх' }), btn('?', () => rules(g.game), 'g', { 'aria-label': 'Дүрэм' }))),
+  page.className = 'w s' + size;
+  page.replaceChildren(h('div', { cls: 'top' }, btn('‹', toLobby, 'g', { 'aria-label': 'Буцах' }), h('h1', {}, NAME[g.game]), h('div', { cls: 'row', style: 'gap:5px' }, sizeBtn(), mute(), btn('⇅', () => { flip = !flip; board(pos()); }, 'g i', { 'aria-label': 'Хөлгийг эргүүлэх' }), btn('?', () => rules(g.game), 'g i', { 'aria-label': 'Дүрэм' }))),
     strip(P, -g.me, opp, g.bot ? LEVEL[g.level] : g.opp[g.game].r, !g.bot && g.opp.on), grid, strip(P, g.me, me, g.bot ? '' : g.you.r), h('p', { cls: 'st', role: 'status' }, text), h('div', { cls: 'two' }, acts));
   if (focus != null) grid.querySelector(`[data-i="${focus}"]`)?.focus({ preventScroll: true });
   if (moved && last && !matchMedia('(prefers-reduced-motion:reduce)').matches) {

@@ -38,7 +38,7 @@ const css = `
 .pc{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 1.5px 1px #0005)}
 .pc.wt{--a:#fff6df;--b:#dcc193;--c:#e9ae2c;--d:#c8342f;--f:#f6cfa0;--o:#4a2b17}
 .pc.bk{--a:#27468f;--b:#16285c;--c:#f0c24b;--d:#2fa39a;--f:#e9b27e;--o:#0a1230}
-.bd{border:clamp(16px,4.6vmin,26px) solid #8f1d22;border-image:url("data:image/svg+xml,${encodeURIComponent(frame)}") 30 round;border-radius:0;box-shadow:0 0 0 3px #f0c24b,0 0 0 6px #5d0f14,0 16px 34px #0008;background:#8f1d22}
+.bd{border:clamp(16px,4.6vmin,26px) solid #8f1d22;--fr:url("data:image/svg+xml,${encodeURIComponent(frame)}");border-image:var(--fr) 30 round;border-radius:0;box-shadow:0 0 0 3px #f0c24b,0 0 0 6px #5d0f14,0 16px 34px #0008;background:#8f1d22}
 .bd .lt{background-color:#f3dfb2}.bd .dk{background-color:#62a096}
 `;
 document.head.insertAdjacentHTML('beforeend', `<style>${css}</style>`);
