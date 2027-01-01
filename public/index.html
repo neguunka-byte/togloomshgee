@@ -31,6 +31,12 @@ body.pic section{background:var(--card);border-radius:14px;padding:12px}
 body.pic #home>div{background:var(--card);border-radius:14px;padding:12px}
 body.pic #hello{background:var(--card);border-radius:10px;padding:6px}
 #reset{background:none;border:0;color:var(--ink);text-decoration:underline;cursor:pointer;padding:12px}
+#start{max-width:440px!important}
+#cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#cards button{font:800 13px Rubik,system-ui;color:#fff;border:0;border-radius:14px;padding:10px 4px;cursor:pointer;min-height:84px;box-shadow:0 4px 0 #0004;transition:transform .1s}
+#cards button:hover{transform:translateY(-3px)}
+#cards button:active{transform:translateY(2px);box-shadow:0 1px 0 #0004}
+#cards span{display:block;font-size:32px;margin-bottom:4px}
 </style>
 </head>
 <body>
@@ -51,6 +57,8 @@ body.pic #hello{background:var(--card);border-radius:10px;padding:6px}
 <div style="font-size:72px">👩‍🍳</div>
 <h2 style="margin:0">Сайн уу, би Нэгүүн!</h2>
 <p>Нэг cookie дараад болно гэж бодож байна уу? 😏 Бууз, пицца авч, нууц тоог тааж, од барьж үзээрэй!</p>
+<p><b>Тоглоомоо дараад шууд тогло 👇</b></p>
+<div id="cards"><button type="button" data-g="gc" style="background:#b45f16"><span>🍪</span>Cookie дэлгүүр</button><button type="button" data-g="gn" style="background:#2563c9"><span>🔢</span>Тоо таах</button><button type="button" data-g="gs" style="background:#8a6a00"><span>⭐</span>Од барих</button><button type="button" data-g="go" style="background:#c2410c"><span>🧱</span>Блок үсрэгч</button><button type="button" data-g="g1" style="background:#7c3aed"><span>❌</span>X ба O</button><button type="button" data-g="g2" style="background:#be185d"><span>✂️</span>Хайч чулуу даавуу</button><button type="button" data-g="g3" style="background:#0f766e"><span>🧠</span>Хос олох</button><button type="button" data-g="g4" style="background:#23823f"><span>➕</span>Тоо бодох</button><button type="button" data-g="g5" style="background:#b91c1c"><span>⚡</span>Хурдан дар</button></div>
 <button type="button" class="buy" id="guest" style="font-size:20px;padding:16px">▶️ Бүртгүүлэхгүй тоглох</button>
 <div style="display:flex;gap:8px"><button type="button" class="buy" id="mlog" style="flex:1">Account руу орох</button><button type="button" class="buy" id="mreg" style="flex:1;background:#23823f">Account нээх</button></div>
 <input id="who" required maxlength="20" placeholder="Таны нэр" aria-label="Таны нэр">
@@ -113,6 +121,7 @@ function mode(r){reg=r;fg=false;$('forgot').hidden=true;$('pw').placeholder='Н�
 $('mlog').onclick=()=>mode(false);$('forgot').onclick=()=>{mode(false);fg=true;['year','mon','day','sec'].forEach(k=>{$(k).hidden=$(k).disabled=$(k).required=false});$('pw').value='';$('pw').placeholder='Шинэ нууц үг';$('sub').textContent='Нууц үг солих';$('no').textContent='Нууц хариултаа бичнэ үү. Хуучин account бол төрсөн он, сар, өдрөө бичнэ үү.'};
 $('mreg').onclick=()=>mode(true);mode(false);
 $('guest').onclick=()=>{load('guest');$('hello').textContent='Зочин';paint();left=0;draw();$('intro').style.display='none'};
+$('cards').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('guest').click();if(b.dataset.g!=='gc'){$('homebtn').click();$(b.dataset.g).click()}};
 const hash=async t=>!window.crypto||!crypto.subtle?String([...t].reduce((a,c)=>(Math.imul(a,31)+c.codePointAt(0))|0,7)):Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))).join('.');
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 $('start').onsubmit=async e=>{e.preventDefault();const say=t=>$('no').textContent=t,n=$('who').value.trim(),pre=n.toLowerCase()+', ';if(!n)return say('Нэрээ бичнэ үү.');
