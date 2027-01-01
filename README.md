@@ -32,3 +32,4 @@
 | public/games/fruits/fruits.js | Жимсний Арал |
 | public/games/fruits/scenery.js | Жимсний Арлын орчин, гоёл |
 | public/games/fruits/islands.js | Жимсний Арлын цас, цөл, болор, цайзын арлууд |
+| public/js/phone.js | Утасны дэлгэц шиг нүүр, апп-ууд |
