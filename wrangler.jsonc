@@ -1,5 +1,8 @@
 {
   "name": "weathered-sun-fac2",
   "compatibility_date": "2026-12-17",
-  "assets": { "directory": "./public" }
+  "main": "src/worker.js",
+  "assets": { "directory": "./public" },
+  "durable_objects": { "bindings": [{ "name": "BOARD", "class_name": "Board" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Board"] }]
 }

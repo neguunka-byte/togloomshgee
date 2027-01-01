@@ -19,3 +19,4 @@
 | public/js/mini.js | Жижиг тоглоомуудын нийтлэг хэсэг |
 | public/js/board.js | 🏆 Шилдэг жагсаалт |
 | public/games/pvp/pvp.js | ⚔️ Блок тулаан |
+| src/worker.js | Нийтийн оноо хадгалах сервер |

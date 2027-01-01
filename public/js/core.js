@@ -7,5 +7,5 @@ const price=i=>Math.ceil(F[i][2]*1.15**s.n[i]);
 const per=k=>F.reduce((a,f,i)=>a+f[k]*s.n[i],0);
 const save=()=>{if(!uid)return;try{localStorage.setItem('ck:'+uid,JSON.stringify(s))}catch(e){}};
 function load(name,move){uid=name.toLowerCase();s=fresh();try{const old=move&&localStorage.getItem('ck'),v=JSON.parse(localStorage.getItem('ck:'+uid)||old);if(v&&v.n)s=v;if(old){localStorage.removeItem('ck');save()}}catch(e){}}
-function win(p){s.pt=(s.pt||0)+p;save();draw()}
+function win(p){s.pt=(s.pt||0)+p;save();draw();if(window.sync)sync()}
 let time=0,timer;
