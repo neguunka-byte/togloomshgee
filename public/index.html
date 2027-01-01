@@ -56,9 +56,10 @@ body.pic #hello{background:var(--card);border-radius:10px;padding:6px}
 <h1 style="margin:0;font-size:36px">Тоглоомшгээ</h1>
 <div style="font-size:72px">👩‍🍳</div>
 <h2 style="margin:0">Сайн уу, би Нэгүүн!</h2>
-<p>Нэг cookie дараад болно гэж бодож байна уу? 😏 Бууз, пицца авч, нууц тоог тааж, од барьж үзээрэй!</p>
+<p hidden>Нэг cookie дараад болно гэж бодож байна уу? 😏 Бууз, пицца авч, нууц тоог тааж, од барьж үзээрэй!</p>
 <p><b>Тоглоомоо дараад шууд тогло 👇</b></p>
 <div id="cards"><button type="button" data-g="gc" style="background:#b45f16"><span>🍪</span>Cookie дэлгүүр</button><button type="button" data-g="gn" style="background:#2563c9"><span>🔢</span>Тоо таах</button><button type="button" data-g="gs" style="background:#8a6a00"><span>⭐</span>Од барих</button><button type="button" data-g="go" style="background:#c2410c"><span>🧱</span>Блок үсрэгч</button><button type="button" data-g="g1" style="background:#7c3aed"><span>❌</span>X ба O</button><button type="button" data-g="g2" style="background:#be185d"><span>✂️</span>Хайч чулуу даавуу</button><button type="button" data-g="g3" style="background:#0f766e"><span>🧠</span>Хос олох</button><button type="button" data-g="g4" style="background:#23823f"><span>➕</span>Тоо бодох</button><button type="button" data-g="g5" style="background:#b91c1c"><span>⚡</span>Хурдан дар</button></div>
+<div hidden>
 <button type="button" class="buy" id="guest" style="font-size:20px;padding:16px">▶️ Бүртгүүлэхгүй тоглох</button>
 <div style="display:flex;gap:8px"><button type="button" class="buy" id="mlog" style="flex:1">Account руу орох</button><button type="button" class="buy" id="mreg" style="flex:1;background:#23823f">Account нээх</button></div>
 <input id="who" required maxlength="20" placeholder="Таны нэр" aria-label="Таны нэр">
@@ -70,6 +71,7 @@ body.pic #hello{background:var(--card);border-radius:10px;padding:6px}
 <p id="no" role="alert"></p>
 <button class="buy" id="sub">Орох</button>
 <button type="button" class="buy" id="forgot" hidden>Нууц үг мартсануу?</button>
+</div>
 </form>
 </div>
 <main>
