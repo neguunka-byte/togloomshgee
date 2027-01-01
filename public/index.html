@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Тоглоомшгээ</title>
+<meta name="claude:search" content="Тоглоомшгээ: cookie дарж мөнгө олоод хоол авах, тоо таах, од барих. Утас болон компьютер дээр ажиллана.">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0);--bg:#bfe3da;--card:#fff;--ink:#2b2340;--btn:#e8456b;--off:#c9c5d3;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1d2f3a;--card:#2b3f4c;--ink:#f3f0ff;--off:#55606b;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#1d2f3a;--card:#2b3f4c;--ink:#f3f0ff;--off:#55606b;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px Rubik,system-ui,sans-serif}
+main{max-width:900px;margin:auto;padding:16px;display:grid;gap:20px;text-align:center}
+@media(min-width:720px){main{grid-template-columns:1fr 1fr;align-items:start}}
+h1{font-size:44px;font-weight:800;margin:8px 0}
+p{margin:4px}
+#cookie{font-size:min(50vw,210px);background:none;border:0;cursor:pointer;line-height:1.2;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent;transition:transform .07s}
+#cookie:active{transform:scale(.88)}
+.item{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:8px;text-align:left}
+.item i{font-size:36px;font-style:normal}
+.item div{flex:1}
+.item small{display:block;opacity:.75}
+button.buy{font:800 15px Rubik,system-ui;background:var(--btn);color:#fff;border:0;border-radius:10px;padding:12px;min-width:88px;cursor:pointer}
+button.buy:disabled{background:var(--off);cursor:default}
+#bag{font-size:28px;min-height:40px;overflow-wrap:anywhere}
+#intro input{font:500 16px Rubik,system-ui;padding:12px;border-radius:10px;border:2px solid var(--off);background:var(--card);color:var(--ink)}
+[hidden]{display:none!important}
+body.pic section{background:var(--card);border-radius:14px;padding:12px}
+body.pic #home>div{background:var(--card);border-radius:14px;padding:12px}
+body.pic #hello{background:var(--card);border-radius:10px;padding:6px}
+#reset{background:none;border:0;color:var(--ink);text-decoration:underline;cursor:pointer;padding:12px}
+</style>
+</head>
+<body>
+<div id="home" hidden style="position:fixed;inset:0;z-index:4;background:var(--bg);overflow:auto;padding:20px;text-align:center">
+<div style="max-width:360px;margin:auto;display:grid;gap:14px">
+<h2>Тоглоомоо сонго</h2><p>🏅 Нийт оноо: <b class="pt">0</b></p>
+<div id="menu" style="display:grid;gap:12px"><button class="buy" id="gc">🍪 Cookie дэлгүүр</button><button class="buy" id="gn">🔢 Тоо таах</button><button class="buy" id="gs">⭐ Од барих</button><button class="buy" id="go">🧱 Блок үсрэгч</button><button class="buy" id="g1">❌ X ба O</button><button class="buy" id="g2">✂️ Хайч чулуу даавуу</button><button class="buy" id="g3">🧠 Хос олох</button><button class="buy" id="g4">➕ Тоо бодох</button><button class="buy" id="g5">⚡ Хурдан дар</button><button class="buy" id="top" style="background:#23823f">🏆 Шилдэг жагсаалт</button><button class="buy" id="out2">Log out</button></div>
+<div id="num" hidden><p>1–100 хооронд нэг тоо бодлоо.</p><form id="gf"><input id="g" type="number" min="1" max="100" required aria-label="Таамаг" style="font-size:18px;padding:10px;width:120px"> <button class="buy">Таах</button></form><p id="gr" role="status"></p></div>
+<div id="star" hidden><p id="sr"></p><div style="position:relative;height:300px;background:var(--card);border-radius:14px"><button id="st" aria-label="Од" style="position:absolute;font-size:44px;background:none;border:0;cursor:pointer;touch-action:manipulation">⭐</button></div><button class="buy" id="again" style="margin-top:10px">Эхлэх</button></div>
+<div id="obby" hidden><p id="os"></p><canvas id="cv" width="360" height="260" style="width:100%;border-radius:14px"></canvas><div style="display:flex;justify-content:space-between;padding:12px 8px;touch-action:none;user-select:none;-webkit-user-select:none"><button class="buy" id="kd" style="width:96px;height:96px;border-radius:50%;min-width:0">Суух</button><button class="buy" id="kj" style="width:96px;height:96px;border-radius:50%;min-width:0">Үсрэх</button></div></div>
+<div id="mini" hidden><p id="mt" role="status"></p><div id="mb" style="display:grid;gap:8px"></div><p><button class="buy" id="mr">Дахин</button></p></div>
+<button class="buy" id="back" hidden>Бусад тоглоом</button>
+</div>
+</div>
+<div id="intro" style="position:fixed;inset:0;z-index:5;background:#6fc3ea url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 800' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='400' height='800' fill='%236fc3ea'/%3E%3Ccircle cx='320' cy='90' r='45' fill='%23ffd84d'/%3E%3Cg fill='white'%3E%3Cellipse cx='80' cy='120' rx='60' ry='24'/%3E%3Cellipse cx='115' cy='105' rx='35' ry='26'/%3E%3Cellipse cx='300' cy='230' rx='55' ry='20'/%3E%3C/g%3E%3Cpath d='M0 600Q100 500 220 600T400 570V800H0Z' fill='%236cc46a'/%3E%3Cpath d='M0 690Q130 610 260 690T400 680V800H0Z' fill='%233f9e58'/%3E%3Cg font-size='44'%3E%3Ctext x='30' y='670'%3E%F0%9F%8D%AA%3C/text%3E%3Ctext x='180' y='750'%3E%E2%AD%90%3C/text%3E%3Ctext x='310' y='660'%3E%F0%9F%8E%B2%3C/text%3E%3C/g%3E%3C/svg%3E&quot;) center/cover;overflow:auto;display:flex;padding:20px;text-align:center">
+<form id="start" style="margin:auto;max-width:360px;width:100%;display:grid;gap:14px;background:var(--card);padding:20px;border-radius:18px">
+<h1 style="margin:0;font-size:36px">Тоглоомшгээ</h1>
+<div style="font-size:72px">👩‍🍳</div>
+<h2 style="margin:0">Сайн уу, би Номин!</h2>
+<p>Нэг cookie дараад болно гэж бодож байна уу? 😏 Бууз, пицца авч, нууц тоог тааж, од барьж үзээрэй!</p>
+<button type="button" class="buy" id="guest" style="font-size:20px;padding:16px">▶️ Бүртгүүлэхгүй тоглох</button>
+<div style="display:flex;gap:8px"><button type="button" class="buy" id="mlog" style="flex:1">Account руу орох</button><button type="button" class="buy" id="mreg" style="flex:1;background:#23823f">Account нээх</button></div>
+<input id="who" required maxlength="20" placeholder="Таны нэр" aria-label="Таны нэр">
+<input id="year" required type="number" min="1900" max="2026" placeholder="Төрсөн он" aria-label="Төрсөн он">
+<input id="mon" required type="number" min="1" max="12" placeholder="Сар (1–12)" aria-label="Сар">
+<input id="day" required type="number" min="1" max="31" placeholder="Өдөр (1–31)" aria-label="Өдөр">
+<input id="sec" required minlength="3" maxlength="40" placeholder="Нууц үг сэргээх нууц хариулт" aria-label="Нууц хариулт">
+<input id="pw" type="password" required minlength="4" placeholder="Нууц үг (4+ тэмдэгт)" aria-label="Нууц үг">
+<p id="no" role="alert"></p>
+<button class="buy" id="sub">Орох</button>
+<button type="button" class="buy" id="forgot" hidden>Нууц үг мартсануу?</button>
+</form>
+</div>
+<main>
+<div style="grid-column:1/-1"><button class="buy" id="homebtn">Бусад тоглоом</button> <button class="buy" id="logout">Log out</button><p>🏅 Нийт оноо: <b class="pt">0</b></p><p id="hello"></p><details style="background:var(--card);border-radius:14px;padding:12px"><summary>🎨 Дэвсгэр зураг</summary><p>Дэвсгэр зургаа сонго:<br><input id="bgf" type="file" accept="image/*" style="max-width:100%"></p><p id="bgm" role="status"></p><button class="buy" id="bgx">Дэвсгэр арилгах</button></details></div>
+<section>
+<h1 id="money">0₮</h1>
+<p id="rate"></p>
+<button id="cookie" aria-label="Cookie дарах">🍪</button>
+<p>Миний авсан хоол</p>
+<div id="bag"></div>
+</section>
+<section>
+<h2>Хоолны дэлгүүр</h2>
+<div id="shop"></div>
+<div class="item"><i>🤖</i><div>Auto clicker<small>10 секунд өөрөө дарна</small></div><button class="buy" id="auto">2,000₮</button></div>
+<button id="reset">Шинээр эхлэх</button>
+</section>
+</main>
+<script>
+// [icon, name, price, +per click, +per second]
+const F=[['🥛','Сүү',20,1,0],['🍩','Донат',100,2,0],['🥟','Бууз',300,5,0],['🍔','Бургер',1000,15,0],['🍕','Пицца',5000,50,0],['🎂','Бялуу',20000,200,0]];
+const fresh=()=>({m:0,n:F.map(()=>0)});
+let s=fresh(),uid='';
+const $=id=>document.getElementById(id);
+const price=i=>Math.ceil(F[i][2]*1.15**s.n[i]);
+const per=k=>F.reduce((a,f,i)=>a+f[k]*s.n[i],0);
+const save=()=>{if(!uid)return;try{localStorage.setItem('ck:'+uid,JSON.stringify(s))}catch(e){}};
+function load(name,move){uid=name.toLowerCase();s=fresh();try{const old=move&&localStorage.getItem('ck'),v=JSON.parse(localStorage.getItem('ck:'+uid)||old);if(v&&v.n)s=v;if(old){localStorage.removeItem('ck');save()}}catch(e){}}
+F.forEach((f,i)=>{
+ const d=document.createElement('div');d.className='item';
+ d.innerHTML=`<i>${f[0]}</i><div>${f[1]}<small>${f[3]?'дарах бүрт +'+f[3]:'секунд бүрт +'+f[4]}₮</small></div><button class="buy" id="b${i}"></button>`;
+ $('shop').append(d);
+ $('b'+i).onclick=()=>{const p=price(i);if(s.m>=p){s.m-=p;s.n[i]++;win(1);draw();save()}};
+});
+function draw(){
+ document.querySelectorAll('.pt').forEach(e=>e.textContent=s.pt||0);
+ $('money').textContent=Math.floor(s.m).toLocaleString('en-US')+'₮';
+ $('rate').textContent=`Дарахад +${1+per(3)}₮`;
+ F.forEach((f,i)=>{const b=$('b'+i);b.textContent=price(i).toLocaleString('en-US')+'₮';b.disabled=s.m<price(i)});
+ $('auto').disabled=left>0||s.m<2000;
+ $('auto').textContent=left>0?Math.ceil(left/10)+' сек':'2,000₮';
+ $('bag').textContent=F.map((f,i)=>s.n[i]?f[0]+'×'+s.n[i]:'').filter(Boolean).join(' ')||'—';
+}
+$('cookie').onclick=()=>{s.m+=1+per(3);draw()};
+let reg=false;
+let fg=false;
+function mode(r){reg=r;fg=false;$('forgot').hidden=true;$('pw').placeholder='Нууц үг (4+ тэмдэгт)';['year','mon','day','sec'].forEach(k=>{$(k).hidden=$(k).disabled=!r;$(k).required=true});$('sub').textContent=r?'Нээх':'Орох';$('sub').style.background=r?'#23823f':'';$('mlog').style.outline=r?'':'3px solid var(--ink)';$('mreg').style.outline=r?'3px solid var(--ink)':'';$('no').textContent=''}
+$('mlog').onclick=()=>mode(false);$('forgot').onclick=()=>{mode(false);fg=true;['year','mon','day','sec'].forEach(k=>{$(k).hidden=$(k).disabled=$(k).required=false});$('pw').value='';$('pw').placeholder='Шинэ нууц үг';$('sub').textContent='Нууц үг солих';$('no').textContent='Нууц хариултаа бичнэ үү. Хуучин account бол төрсөн он, сар, өдрөө бичнэ үү.'};
+$('mreg').onclick=()=>mode(true);mode(false);
+$('guest').onclick=()=>{load('guest');$('hello').textContent='Зочин';paint();left=0;draw();$('intro').style.display='none'};
+const hash=async t=>!window.crypto||!crypto.subtle?String([...t].reduce((a,c)=>(Math.imul(a,31)+c.codePointAt(0))|0,7)):Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))).join('.');
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+$('start').onsubmit=async e=>{e.preventDefault();const say=t=>$('no').textContent=t,n=$('who').value.trim(),pre=n.toLowerCase()+', ';if(!n)return say('Нэрээ бичнэ үү.');
+let ids=[];try{ids=[...new Set(Object.keys(localStorage).filter(k=>k.startsWith('pw:'+pre)||k.startsWith('ck:'+pre)).map(k=>k.slice(3)))]}catch(err){}
+let name,h;
+if(reg){if(+$('year').value>=2024)return say('Уучлаарай, 2024 он болон түүнээс хойш төрсөн хүн тоглох боломжгүй.');if(ids.length)return say('⚠️ Энэ нэртэй account байна. Өөр нэр оруулах эсвэл нэрээ өөрчлөөрэй.');name=`${n}, ${$('year').value} оны ${$('mon').value} сарын ${$('day').value}`;h=await hash(name.toLowerCase()+'|'+$('pw').value)}
+else if(fg){const born=pre+`${$('year').value} оны ${$('mon').value} сарын ${$('day').value}`,ans=$('sec').value.trim().toLowerCase();for(const id of ids){const q=get('sec:'+id);if(q?q===await hash(id+'|sec|'+ans):id===born){name=n+id.slice(n.length);h=await hash(id+'|'+$('pw').value);break}}if(!name)return say('Мэдээлэл таарахгүй байна.')}
+else{if(!ids.length)return say('Ийм account алга. Ногоон «Account нээх» товчийг дарна уу.');ids.sort((x,y)=>!!get('pw:'+y)-!!get('pw:'+x));for(const id of ids){const t=await hash(id+'|'+$('pw').value),old=get('pw:'+id);if(!old||old===t){name=n+id.slice(n.length);h=t;break}}if(!name){$('forgot').hidden=false;return say('Нууц үг буруу байна.')}}
+try{if(reg)localStorage.setItem('sec:'+name.toLowerCase(),await hash(name.toLowerCase()+'|sec|'+$('sec').value.trim().toLowerCase()));localStorage.setItem('pw:'+name.toLowerCase(),h);localStorage.setItem('who',name)}catch(err){}
+$('hello').textContent=name;load(name);paint();left=0;draw();$('pw').value='';say('');$('intro').style.display='none'};
+let secret,tries,score=0,time=0,timer;
+function view(id){clearInterval(timer);time=0;['menu','num','star','obby','mini'].forEach(k=>$(k).hidden=k!==id);$('back').hidden=id==='menu'}
+$('homebtn').onclick=()=>{view('menu');$('home').hidden=false};
+$('back').onclick=()=>view('menu');
+$('gc').onclick=()=>$('home').hidden=true;
+$('logout').onclick=$('out2').onclick=()=>{save();uid='';s=fresh();left=0;draw();paint();try{localStorage.removeItem('who')}catch(e){}view('menu');$('home').hidden=true;$('start').reset();mode(false);$('intro').style.display='flex'};
+$('gn').onclick=()=>{view('num');secret=1+Math.floor(Math.random()*100);tries=0;gw=false;$('gr').textContent='';$('g').value=''};
+$('gf').onsubmit=e=>{e.preventDefault();const v=+$('g').value;tries++;$('gr').textContent=v<secret?'Үүнээс их ⬆️':v>secret?'Үүнээс бага ⬇️':`Зөв! ${tries} оролдлогоор таалаа 🎉`;$('g').value='';if(v===secret&&!gw){gw=true;win(10)}};
+function move(){$('st').style.left=Math.random()*80+'%';$('st').style.top=Math.random()*75+'%'}
+function go(){clearInterval(timer);score=0;time=20;move();$('sr').textContent='Оноо: 0, хугацаа: 20';timer=setInterval(()=>{time--;$('sr').textContent=time>0?`Оноо: ${score}, хугацаа: ${time}`:`Дууслаа! Таны оноо: ${score}`;if(time<=0){clearInterval(timer);if(score>=10)win(10)}},1000)}
+$('gs').onclick=()=>{view('star');go()};
+$('again').onclick=go;
+$('st').onclick=()=>{if(time>0){score++;move();$('sr').textContent=`Оноо: ${score}, хугацаа: ${time}`}};
+const rnd=n=>Math.floor(Math.random()*n),say=t=>$('mt').textContent=t;
+function tiles(cols,list){$('mb').style.gridTemplateColumns=`repeat(${cols},1fr)`;$('mb').innerHTML='';return list.map((t,i)=>{const b=document.createElement('button');b.className='buy';b.style.cssText='min-width:0;min-height:64px;font-size:24px';b.textContent=t;$('mb').append(b);return b})}
+function xo(){const g=Array(9).fill(''),L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];let over=false;const c=tiles(3,g);say('Чи X. Нүд сонго.');const put=(i,p)=>{g[i]=c[i].textContent=p;if(L.some(l=>l.every(k=>g[k]===p))){over=true;if(p==='X')win(10);say(p==='X'?'Чи яллаа! 🎉':'Компьютер яллаа.')}else if(g.every(Boolean)){over=true;say('Тэнцлээ.')}};c.forEach((b,i)=>b.onclick=()=>{if(over||g[i])return;put(i,'X');if(over)return;const free=g.map((v,k)=>v?-1:k).filter(k=>k>=0),best=p=>free.find(k=>L.some(l=>l.includes(k)&&l.filter(j=>g[j]===p).length===2));put(best('O')??best('X')??free[rnd(free.length)],'O')})}
+function rps(){const h=['✊','✋','✂️'];let w=0,l=0;say('Нэгийг сонго.');tiles(3,h).forEach((b,i)=>b.onclick=()=>{const k=rnd(3),r=(i-k+3)%3;if(r===1){w++;win(2)}if(r===2)l++;say(`Компьютер ${h[k]}: ${['Тэнцлээ','Чи хожлоо','Чи хожигдлоо'][r]}. ${w} - ${l}`)})}
+function pairs(){const e=['🍎','🍌','🍇','🍉','🍓','🍍','🥝','🍒'],d=[...e,...e].sort(()=>Math.random()-.5);let open=[],done=0,moves=0;say('Ижил хоёрыг ол.');const c=tiles(4,d.map(()=>'?'));c.forEach((b,i)=>b.onclick=()=>{if(open.length>1||b.textContent!=='?')return;b.textContent=d[i];open.push(i);if(open.length<2)return;moves++;const[x,y]=open;if(d[x]===d[y]){open=[];done++;if(done===8)win(15);say(done===8?`Бүгдийг оллоо! ${moves} нүүдэл 🎉`:`${done}/8 хос`)}else timer=setTimeout(()=>{c[x].textContent=c[y].textContent='?';open=[]},700)})}
+function sums(){let n=0,ok=0;const ask=()=>{if(n===10){if(ok>=8)win(10);say(`Дууслаа! 10-аас ${ok} зөв.`);$('mb').innerHTML='';return}const a=2+rnd(8),b=2+rnd(8),ans=a*b;say(`${++n}/10: ${a} × ${b} = ?`);tiles(3,[ans,ans+a,ans-b].sort(()=>Math.random()-.5)).forEach(x=>x.onclick=()=>{if(+x.textContent===ans)ok++;ask()})};ask()}
+function fast(){clearTimeout(timer);let t=0,ready=false,done=false;say('Ногоон болмогц дар.');const[b]=tiles(1,['Хүлээ...']);b.style.minHeight='180px';timer=setTimeout(()=>{ready=true;t=performance.now();b.style.background='#23823f';b.textContent='ДАР!'},1500+rnd(3000));b.onclick=()=>{if(done)return;done=true;clearTimeout(timer);if(ready&&performance.now()-t<400)win(5);say(ready?`${Math.round(performance.now()-t)} мс`:'Эрт дарлаа! «Дахин» дар.')}}
+[xo,rps,pairs,sums,fast].forEach((f,i)=>$('g'+(i+1)).onclick=()=>{const run=()=>{view('mini');f()};$('mr').onclick=run;run()});
+let gw=false;
+function paint(){let u='';try{u=uid&&localStorage.getItem('bg:'+uid)||''}catch(e){}for(const el of[document.body,$('home')]){el.style.backgroundImage=u?`url(${u})`:'';el.style.backgroundSize='cover';el.style.backgroundPosition='center';el.style.backgroundAttachment='fixed'}document.body.classList.toggle('pic',!!u);$('bgm').textContent=''}
+
+$('bgf').onchange=()=>{const f=$('bgf').files[0];if(!f||!uid)return;const img=new Image(),url=URL.createObjectURL(f);img.onload=()=>{const k=Math.min(1,900/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);try{localStorage.setItem('bg:'+uid,c.toDataURL('image/jpeg',.7));paint()}catch(e){$('bgm').textContent='Зургийг хадгалж чадсангүй.'}$('bgf').value=''};img.onerror=()=>$('bgm').textContent='Энэ зургийг нээж чадсангүй.';img.src=url};
+$('bgx').onclick=()=>{try{localStorage.removeItem('bg:'+uid)}catch(e){}paint()};
+function win(p){s.pt=(s.pt||0)+p;save();draw()}
+function board(){save();say('🏆 Шилдэг 10');let r=[];try{r=Object.keys(localStorage).filter(k=>k.startsWith('ck:')&&k!=='ck:guest').map(k=>[k.slice(3).split(', ')[0],JSON.parse(localStorage.getItem(k)).pt||0,k.slice(3)===uid]).sort((a,b)=>b[1]-a[1])}catch(e){}$('mb').style.gridTemplateColumns='1fr';$('mb').innerHTML='';r.slice(0,10).forEach(([n,p,me],i)=>{const d=document.createElement('div');d.className='item';d.style.margin=0;if(me)d.style.outline='3px solid var(--btn)';d.textContent=`${['🥇','🥈','🥉'][i]||i+1+'.'} ${n[0].toUpperCase()+n.slice(1)}: ${p} оноо`;$('mb').append(d)})}
+$('top').onclick=()=>{const run=()=>{view('mini');board()};$('mr').onclick=run;run()};
+const K={},cx=$('cv').getContext('2d');let P,B,last,coins,far,falls;
+[['kj','j'],['kd','d']].forEach(([id,k])=>{const b=$(id);b.onpointerdown=()=>K[k]=true;b.onpointerup=b.onpointerleave=b.onpointercancel=()=>K[k]=false;b.oncontextmenu=e=>e.preventDefault()});
+const keys={ArrowUp:'j',' ':'j',ArrowDown:'d'};
+['keydown','keyup'].forEach(t=>addEventListener(t,e=>{const k=keys[e.key];if(k&&!$('obby').hidden&&!$('home').hidden){e.preventDefault();K[k]=t==='keydown'}}));
+let lv,won,wait;
+function block(){const a=B[B.length-1],i=B.length,bar=i%(6-lv)===0&&i<30,y=Math.max(130,Math.min(220,a.y+Math.random()*60-30));B.push({x:a.x+a.w+[35,50,60][lv-1]+Math.random()*(lv<3?15:20),y,w:bar?230:100-lv*10+Math.random()*(45-lv*5),c:`hsl(${i*47%360} 70% 55%)`,coin:!bar&&Math.random()<.6,i,bar})}
+function respawn(){P={x:last.x+10,y:last.y-30,v:0,on:false,h:30}}
+function level(){B=[{x:0,y:190,w:260,c:'#4caf50',i:0}];while(B.length<8)block();last=B[0];far=0;respawn();wait=45}
+const keep=()=>{s.lv=won?1:lv;s.coins=coins;s.falls=falls;save()};
+function die(){falls++;level();keep()}
+const inBar=(b,h)=>b.bar&&P.x+18>b.x+130&&P.x<b.x+155&&P.y+30-h<b.y-20;
+function step(){
+if(won)return;
+const under=P.on&&B.some(b=>inBar(b,30));
+P.h=(K.d&&P.on)||under?16:30;
+if(wait>0)wait--;else P.x+=[2.6,3,3.4][lv-1];
+if(B.some(b=>inBar(b,P.h)))die();
+if(K.j&&P.on&&P.h===30){P.v=-9;P.on=false}
+const old=P.y+30;P.v+=.5;P.y+=P.v;P.on=false;
+for(const b of B){if(P.v>=0&&P.x+18>b.x&&P.x<b.x+b.w&&old<=b.y&&P.y+30>=b.y){P.y=b.y-30;P.v=0;P.on=true;last=b;far=Math.max(far,b.i)}if(b.coin&&Math.abs(P.x+9-b.x-b.w/2)<18&&Math.abs(P.y+15-b.y+25)<28){b.coin=false;coins++;keep()}}
+if(P.y>270)die();
+if(far>=30){if(lv<3){lv++;level();keep()}else{won=true;s.m+=100;win(30);keep();draw()}}
+while(B[B.length-1].x<P.x+500)block();
+const c=P.x-110;cx.fillStyle=['#8fd3ff','#ffc7a8','#b9a7f0'][lv-1];cx.fillRect(0,0,360,260);cx.fillStyle='#ff5a1f';cx.fillRect(0,245,360,15);
+for(const b of B){const x=b.x-c;if(x>360||x+b.w<0)continue;cx.fillStyle=b.c;cx.fillRect(x,b.y,b.w,18);cx.fillStyle='#fff6';for(let q=8;q<b.w-6;q+=18)cx.fillRect(x+q,b.y-4,9,4);if(b.bar){cx.fillStyle='#5b4a6f';cx.fillRect(x+130,0,25,b.y-20);cx.fillStyle='#ffd21f';cx.fillRect(x+130,b.y-26,25,6)}if(b.coin){cx.fillStyle='#ffd21f';cx.fillRect(x+b.w/2-7,b.y-32,14,14)}}
+const x=P.x-c,y=P.y+30-P.h,k=P.h/30;cx.fillStyle='#ffd39b';cx.fillRect(x+3,y,12,10*k);cx.fillStyle='#e8456b';cx.fillRect(x,y+10*k,18,12*k);cx.fillStyle='#2b2340';cx.fillRect(x+2,y+22*k,6,8*k);cx.fillRect(x+10,y+22*k,6,8*k);cx.fillRect(x+10,y+3*k,3,3*k);
+if(won){cx.fillStyle='#000a';cx.fillRect(0,80,360,90);cx.fillStyle='#fff';cx.font='800 30px Rubik,sans-serif';cx.textAlign='center';cx.fillText('Та яллаа! 🏆',180,125);cx.font='500 18px Rubik,sans-serif';cx.fillText('Cookie тоглоомд +100₮',180,155);cx.textAlign='left'}
+$('os').textContent=`Level ${lv}/3, оноо: ${far}/30, зоос: ${coins}, үхсэн: ${falls}`}
+$('go').onclick=()=>{view('obby');lv=s.lv||1;won=false;coins=s.coins||0;falls=s.falls||0;K.j=K.d=false;level();step();cancelAnimationFrame(raf);prev=performance.now();acc=0;raf=requestAnimationFrame(loop)};
+let raf,prev,acc;
+function loop(t){if($('obby').hidden||$('home').hidden)return;raf=requestAnimationFrame(loop);acc+=Math.min(t-prev,100);prev=t;while(acc>=15){step();acc-=1000/60}}
+let sure=false,left=0,end=0;
+$('auto').onclick=()=>{if(left>0||s.m<2000)return;s.m-=2000;left=100;end=Date.now()+10000;draw();save()};
+$('reset').onclick=e=>{if(!sure){sure=true;e.target.textContent='Бүгдийг устгах уу? Дахин дар';setTimeout(()=>{sure=false;e.target.textContent='Шинээр эхлэх'},3000);return}s={...fresh(),pt:s.pt};left=0;sure=false;e.target.textContent='Шинээр эхлэх';save();draw()};
+setInterval(()=>{if(left>0){left=Math.max(0,Math.min(left-1,Math.ceil((end-Date.now())/100)));s.m+=1+per(3)}s.m+=per(4)/10;draw()},100);
+setInterval(save,2000);
+addEventListener('pagehide',save);
+try{const u=localStorage.getItem('who');if(u){load(u,true);paint();$('hello').textContent=u;if(localStorage.getItem('pw:'+u.toLowerCase()))$('intro').style.display='none'}}catch(e){}
+draw();
+</script>
+</body>
+</html>
