@@ -1,12 +1,12 @@
 // 🌅 Жимсний Арлын орчин: тэнгэр, далайн хөөс, гэрэлт цамхаг, ширэнгэ, галт уул (зөвхөн гоёл)
-function fruitScenery({T,scene,add,box,cyl,ball,mat,lit,ISL,free}){
+function fruitScenery({T,scene,add,box,cyl,ball,mat,lit,ISL,free,leafMat}){
  const ups=[],up=f=>ups.push(f),R=(a,b)=>a+Math.random()*(b-a);
  const tex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'));const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t};
  const dot=tex(128,128,g=>{const gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'#fff');gr.addColorStop(.25,'#fffc');gr.addColorStop(1,'#fff0');g.fillStyle=gr;g.fillRect(0,0,128,128)});
  const glow=(col,s,x,y,z,to=scene,op=1,add_=true)=>{const m=new T.Sprite(new T.SpriteMaterial({map:dot,color:col,transparent:true,opacity:op,depthWrite:false,blending:add_?T.AdditiveBlending:T.NormalBlending}));m.scale.setScalar(s);m.position.set(x,y,z);to.add(m);return m};
  const group=(x,y,z,to=scene)=>{const g=new T.Group();g.position.set(x,y,z);to.add(g);return g};
  // ── тэнгэр, нар ──
- const sky=new T.Mesh(new T.SphereGeometry(420,24,20),new T.MeshBasicMaterial({side:T.BackSide,fog:false,map:tex(8,512,g=>{const gr=g.createLinearGradient(0,0,0,512);[[0,'#1b56c9'],[.28,'#3f9bf0'],[.42,'#8fdcff'],[.47,'#ffe9b8'],[.5,'#ffc9a0'],[1,'#ffc9a0']].forEach(a=>gr.addColorStop(...a));g.fillStyle=gr;g.fillRect(0,0,8,512)})}));scene.add(sky);
+ const sky=new T.Mesh(new T.SphereGeometry(420,24,20),new T.MeshBasicMaterial({side:T.BackSide,fog:false,color:new T.Color(1.35,1.3,1.25),map:tex(8,512,g=>{const gr=g.createLinearGradient(0,0,0,512);[[0,'#1b56c9'],[.28,'#2f8ff0'],[.42,'#6fcdff'],[.475,'#ffe6ae'],[.5,'#ffc290'],[1,'#ffc290']].forEach(a=>gr.addColorStop(...a));g.fillStyle=gr;g.fillRect(0,0,8,512)})}));scene.add(sky);
  const sun=group(0,0,0,sky);for(const[c,s]of[['#ffb45c',110],['#ffe08a',55],['#fffdf0',30]])glow(c,s,150,95,-340,sun,c==='#fffdf0'?1:.45).material.fog=false;
  // алс дахь арлууд
  for(let i=0;i<9;i++){const a=i*.72+.3,r=250+R(0,60),x=35+Math.cos(a)*r,z=-35+Math.sin(a)*r,h=R(18,44);add(new T.ConeGeometry(h*1.1,h,7),new T.MeshLambertMaterial({color:i%2?'#5d86b8':'#6f9ac4'}),x,h/2-4,z,scene,false)}
@@ -19,9 +19,9 @@ function fruitScenery({T,scene,add,box,cyl,ball,mat,lit,ISL,free}){
  {const a=new Float32Array(900*3);for(let i=0;i<900;i++)a.set([R(-110,180),-.75,R(-180,90)],i*3);const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(a,3));const p=new T.Points(g,new T.PointsMaterial({map:dot,size:1.1,transparent:true,depthWrite:false,blending:T.AdditiveBlending,color:'#dff8ff'}));scene.add(p);up(t=>{p.material.opacity=.55+Math.sin(t*3)*.25;p.position.x=Math.sin(t*.4)*1.5})}
  // ── өвс, цэцэг ──
  const scatter=(geo,col,count,s,y,size,ring=1.5)=>{const m=new T.InstancedMesh(geo,mat(col),count);let k=0,tries=0;while(k<count&&tries++<count*6){const a=R(0,6.283),r=Math.sqrt(Math.random())*(s.r-ring),x=s.x+Math.cos(a)*r,z=s.z+Math.sin(a)*r;if(!free(x,z,.2))continue;o.position.set(x,y,z);o.rotation.set(0,R(0,6),0);o.scale.setScalar(size*R(.6,1.4));o.updateMatrix();m.setMatrixAt(k++,o.matrix)}m.count=k;m.receiveShadow=true;scene.add(m)};
- const blade=new T.ConeGeometry(.07,.32,4),bud=new T.IcosahedronGeometry(.11,0);
- scatter(blade,'#4fae3f',900,ISL[0],.2,1);for(const c of['#ffffff','#ff7fb0','#ffd93d','#c89bff'])scatter(bud,c,55,ISL[0],.2,1);
- scatter(blade,'#2a7a34',1300,ISL[1],.25,1.3);for(const c of['#ff4d5e','#ffae2b'])scatter(bud,c,60,ISL[1],.25,1.2);
+ const blade=FX3.merge([[0,0,0],[.09,.5,.3],[-.08,-.45,.35],[.02,.3,-.55]].map(([x,a,b],i)=>[new T.ConeGeometry(.028,.34-i*.04,3),'#fff',[x,0,i%2*.07],{r:[b,0,-a]}])),bud=FX3.merge([0,1,2,3,4].map(i=>[new T.SphereGeometry(.075,6,4),'#fff',[Math.cos(i*1.257)*.085,0,Math.sin(i*1.257)*.085],{s:[1,.45,1]}]));
+ scatter(blade,'#a6e05a',1100,ISL[0],.2,1);for(const c of['#ffffff','#ff7fb0','#ffd93d','#c89bff'])scatter(bud,c,55,ISL[0],.16,1.1);
+ scatter(blade,'#7cc84a',1300,ISL[1],.25,1.3);for(const c of['#ff4d5e','#ffae2b'])scatter(bud,c,60,ISL[1],.25,1.2);
  scatter(new T.DodecahedronGeometry(.16,0),'#3a2c36',500,ISL[2],.06,1.2);
  // замууд
  for(const[x,z,w,d,c]of[[0,-12,3.2,26,'#d9b877'],[0,-55,3.2,24,'#a8814e'],[15,-70,30,3,'#a8814e'],[56,-70,24,3,'#4a3a44']]){const m=add(new T.PlaneGeometry(w,d),mat(c),x,.012,z,scene,false);m.rotation.x=-Math.PI/2;m.receiveShadow=true}
@@ -38,7 +38,7 @@ function fruitScenery({T,scene,add,box,cyl,ball,mat,lit,ISL,free}){
  const flag=(x,z,col,h=6)=>{cyl(.1,.12,h,'#6e4a24',x,h/2,z,scene,8);const f=add(new T.PlaneGeometry(2.2,1.3,10,1),new T.MeshStandardMaterial({color:col,side:T.DoubleSide}),x+1.15,h-.8,z);const a=f.geometry.attributes.position,b=a.array.slice();up(t=>{for(let i=0;i<a.count;i++)a.array[i*3+2]=Math.sin(b[i*3]*3-t*6)*.18*(b[i*3]+1.1);a.needsUpdate=true})};
  flag(-6,-20,'#d6293a');flag(6,-20,'#ffd43a');
  // ── ширэнгэ: том мод, эртний сүм, хүрхрээ, гэрэлт цох ──
- const tree=(x,z,s)=>{const g=group(x,0,z);cyl(.55,.9,5,'#6e4a2c',0,2.5,0,g,9);for(const[a,b,c,r,col]of[[0,6,0,2.6,'#2f8f3c'],[1.8,5.2,.6,1.8,'#3aa647'],[-1.7,5.4,-.4,1.9,'#277a34'],[.3,7.6,-.3,1.7,'#46b552'],[-.6,5,1.6,1.5,'#3aa647']])add(new T.IcosahedronGeometry(r,0),col,a,b,c,g);for(let i=0;i<4;i++)box(.07,R(1.5,3),.07,'#4fae3f',R(-2,2),4.2,R(-1.5,1.5),g,false);g.scale.setScalar(s)};
+ const tree=(x,z,s)=>{const g=group(x,0,z);cyl(.55,.9,5,'#6e4a2c',0,2.5,0,g,9);for(const[a,b,c,r,col]of[[0,6,0,2.6,'#2f8f3c'],[1.8,5.2,.6,1.8,'#3aa647'],[-1.7,5.4,-.4,1.9,'#277a34'],[.3,7.6,-.3,1.7,'#46b552'],[-.6,5,1.6,1.5,'#3aa647']])add(FX3.puff(r,col,a+x,'#f2f58a',.5),leafMat,a,b,c,g);for(let i=0;i<4;i++)box(.07,R(1.5,3),.07,'#4fae3f',R(-2,2),4.2,R(-1.5,1.5),g,false);g.scale.setScalar(s)};
  for(const[x,z,s]of[[-25,-70,1.2],[-22,-83,1],[23,-82,1.3],[-23,-57,.9],[13,-95,.9],[-13,-96,1.1],[24,-57,.8]])tree(x,z,s);
  for(let i=0;i<6;i++){const a=i*1.047,x=-14+Math.cos(a)*4,z=-75+Math.sin(a)*4,h=[4,2.4,3.6,1.6,4,3][i];cyl(.5,.6,h,'#b9b39c',x,h/2,z,scene,8);box(1.4,.35,1.4,'#a39d86',x,h+.15,z)}{const gem=add(new T.OctahedronGeometry(.7),lit('#5fffd0'),-14,2.2,-75,scene,false),s=glow('#5fffd0',4,-14,2.2,-75,scene,.7);up(t=>{gem.rotation.y=t;gem.position.y=s.position.y=2.2+Math.sin(t*2)*.3})}
  {const g=group(20,0,-90);add(new T.DodecahedronGeometry(4,0),'#6f7a6a',0,2,-1.5,g);add(new T.DodecahedronGeometry(2.6,0),'#7d8876',2.5,1,0,g);const w=tex(64,256,c=>{c.fillStyle='#4fc4ff';c.fillRect(0,0,64,256);for(let i=0;i<90;i++){c.fillStyle=i%2?'#d8f6ff':'#8fdcff';c.fillRect(rnd(62),rnd(256),2+rnd(3),14+rnd(30))}});w.wrapS=w.wrapT=T.RepeatWrapping;const f=add(new T.PlaneGeometry(2.4,5.4),new T.MeshBasicMaterial({map:w,transparent:true,opacity:.9}),-.4,2.7,2.35,g,false);const p=cyl(2.4,2.4,.1,'#43b6f0',-.4,.04,3.6,g,24);for(let i=0;i<5;i++)glow('#ffffff',1.3,-1.4+i*.5,.4,2.6,g,.7,false);up(t=>w.offset.y=t*.9)}

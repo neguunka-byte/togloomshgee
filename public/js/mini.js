@@ -5,7 +5,7 @@ let steer=null;
 const turn=(dx,dy)=>{if(steer&&!$('mini').hidden&&!$('home').hidden)steer(dx,dy)};
 const DIRS={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]};
 addEventListener('keydown',e=>{const d=DIRS[e.key];if(d&&steer&&!$('mini').hidden&&!$('home').hidden){e.preventDefault();turn(...d)}});
-function board2d(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;c.style.cssText='width:100%;max-width:360px;justify-self:center;border-radius:12px;touch-action:none';
+function board2d(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;c.style.cssText=`width:100%;max-width:min(520px,max(250px,calc((100vh - 250px)*${w/h})));justify-self:center;border-radius:12px;touch-action:none`;
  let s;c.onpointerdown=e=>{s=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(!s)return;const x=e.clientX-s[0],y=e.clientY-s[1];if(Math.max(Math.abs(x),Math.abs(y))<24)return;s=null;Math.abs(x)>Math.abs(y)?turn(Math.sign(x),0):turn(0,Math.sign(y))};c.onpointerup=()=>s=null;
  $('mb').style.gridTemplateColumns='1fr';$('mb').innerHTML='';$('mb').append(c);return c}
 function pad(){const p=document.createElement('div');p.style.cssText='display:grid;grid-template-columns:repeat(3,64px);gap:6px;justify-content:center';

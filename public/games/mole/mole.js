@@ -27,18 +27,19 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .ham.on{opacity:1}.ham.bang{animation:bang .22s ease-out}
 @keyframes bang{0%{transform:rotate(45deg)}45%{transform:rotate(-30deg)}100%{transform:rotate(0)}}
 @media(hover:hover) and (pointer:fine){.mf:not(.over),.mf:not(.over) .mh{cursor:none}}
+.mf.d3{background:none;box-shadow:none}.mf.d3 .mh::before,.mf.d3 .mc{opacity:0}.mf.d3 .ham{visibility:hidden}.mf.d3 .mt{position:relative;border:3px solid #6b3a18;height:16px;box-sizing:border-box;background:#3d1f0c}
 </style>`);
 function mole(){let at=-1,n=0,left=30,tick=0;
  $('mb').style.gridTemplateColumns='1fr';$('mb').innerHTML=`<div class="mf"><div class="mt"><i></i></div><div class="mg">${`<button type="button" class="mh" aria-label="Нүх"><span class="mc">${MOLE}</span></button>`.repeat(9)}</div>${HAMMER}</div>`;
  const f=$('mb').firstChild,bar=f.querySelector('.mt i'),c=[...f.querySelectorAll('.mh')];
  const info=()=>{say(`🔨 ${n} цохилт · ⏱ ${left} сек`);bar.style.width=left/30*100+'%'};
- const show=()=>{c.forEach(x=>x.classList.remove('up'));let k;do k=rnd(9);while(k===at);at=k;c[at].classList.add('up')};
+ const show=()=>{c.forEach(x=>x.classList.remove('up'));let k;do k=rnd(9);while(k===at);at=k;c[at].classList.add('up');snd.play('peek')};
  // алх хулганыг дагаж, дарахад савна; утсан дээр дарсан газарт гарч ирнэ
  const h=f.querySelector('.ham');let hide;
  const move=e=>{const r=f.getBoundingClientRect();h.style.left=e.clientX-r.left-17+'px';h.style.top=e.clientY-r.top-29+'px';h.classList.add('on')};
  f.onpointermove=e=>{if(e.pointerType==='mouse'&&left>0)move(e)};f.onpointerleave=()=>h.classList.remove('on');
- f.onpointerdown=e=>{if(left<=0)return;move(e);h.classList.remove('bang');void h.getBoundingClientRect();h.classList.add('bang');clearTimeout(hide);if(e.pointerType!=='mouse')hide=setTimeout(()=>h.classList.remove('on'),320)};
- c.forEach((b,i)=>b.onpointerdown=()=>{if(left>0&&i===at){n++;at=-1;b.classList.remove('up');b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),450);info()}});
- show();info();
+ f.onpointerdown=e=>{if(left<=0)return;move(e);h.classList.remove('bang');void h.getBoundingClientRect();h.classList.add('bang');h._n=(h._n||0)+1;clearTimeout(hide);if(e.pointerType!=='mouse')hide=setTimeout(()=>h.classList.remove('on'),320)};
+ c.forEach((b,i)=>b.onpointerdown=()=>{if(left>0&&i===at){n++;at=-1;snd.play('bonk');b.classList.remove('up');b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),450);info()}});
+ show();info();mole3d(f,c,h);
  timer=setInterval(()=>{tick++;if(tick%5===0){left--;info()}if(left<=0){clearInterval(timer);f.classList.add('over');h.classList.remove('on');c.forEach(x=>x.classList.remove('up'));if(n>=15)win(10);say(`Дууслаа! ${n} мэнгэ цохилоо.${n>=15?' +10 оноо 🎉':' 15 хүрвэл оноо авна.'}`)}else if(tick%4===0)show()},200)}
 $('g8').onclick=()=>mini(mole);

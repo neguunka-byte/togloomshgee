@@ -37,12 +37,17 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 #dad .st{text-align:center;min-height:24px;font-weight:800}
 #dad .dsh{position:fixed;inset:0;z-index:5;background:#03141dcc;display:grid;place-items:center;padding:18px;overflow:auto}#dad .dsh>div{width:min(420px,100%);background:#124a58;border:3px solid #f0c24b;border-radius:20px;padding:20px;display:grid;gap:14px;text-align:center;box-shadow:0 20px 50px #000a}#dad .dsh ul{text-align:left;padding-left:20px;display:grid;gap:8px;font-weight:500}
 #dad input{width:100%;background:#fff;color:#3d1508;border:0;border-radius:12px;padding:12px;text-align:center;min-height:44px}#dad .big{font-size:30px;font-weight:900;color:#f7d778}#dad .up{color:#7af0a0}#dad .dn{color:#ffab9e}
+#dad .sq .p{filter:drop-shadow(0 3px 2px #0007);transition:transform .16s cubic-bezier(.3,1.6,.5,1),filter .16s}#dad .sq.sel .p{transform:translateY(-9%) scale(1.12);filter:drop-shadow(0 9px 6px #0008)}#dad .sq.to::after{animation:dadto 1.1s ease-in-out infinite alternate}@keyframes dadto{to{transform:scale(1.18)}}#dad .sq.ck::before{animation:dadck .5s ease-in-out infinite alternate}@keyframes dadck{to{opacity:.45}}
+#dad .bd{filter:drop-shadow(0 12px 16px #0008)}#dad .b{transition:transform .09s}#dad .dsh>div{animation:dadin .28s cubic-bezier(.2,1.4,.4,1)}@keyframes dadin{from{transform:scale(.8);opacity:0}}#dad .pl.t{animation:dadt 1.3s ease-in-out infinite alternate}@keyframes dadt{to{box-shadow:inset 0 0 0 2px #f0c24b,0 0 18px #f0c24b88}}
+@media(prefers-reduced-motion:reduce){#dad *{animation:none!important}}
 #dad .msg{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9;background:#000d;border-radius:14px;padding:12px 18px;max-width:90vw;text-align:center}
 </style>`);
 
 // ---- жижиг туслахууд
 const h = (tag, p = {}, ...kids) => { const e = document.createElement(tag); for (const k in p) if (k === 'html') e.innerHTML = p[k]; else if (k.startsWith('on')) e.addEventListener(k.slice(2), p[k]); else if (k === 'disabled') e.disabled = p[k]; else e.setAttribute(k === 'cls' ? 'class' : k, p[k]); e.append(...kids.flat().filter(x => x || x === 0)); return e; };
 const btn = (t, f, cls = '', p = {}) => h('button', { type: 'button', cls: 'b ' + cls, onclick: f, ...p }, t);
+// дуу асаах, унтраах
+const mute = () => { const b = btn(shSound ? '🔊' : '🔇', () => { sndToggle(); b.textContent = shSound ? '🔊' : '🔇'; }, 'g', { 'aria-label': 'Дуу' }); return b; };
 const ic = (html, cls = 'ic') => h('span', { cls, html });
 const root = h('div', { id: 'dad', hidden: '', role: 'region', 'aria-label': 'Шатар, даам' }), page = h('div', { cls: 'w' }); root.append(page); document.body.append(root);
 let msgT; const toast = t => { root.querySelector('.msg')?.remove(); const m = h('div', { cls: 'msg', role: 'status' }, t); root.append(m); clearTimeout(msgT); msgT = setTimeout(() => m.remove(), 3500); };
@@ -88,7 +93,7 @@ const toLobby = () => { view = 'lobby'; cur = null; sel = []; stopBot(); closeSh
 // ---- нүүр
 const record = r => r.n ? `${r.w} хожил · ${r.d} тэнцээ · ${r.l} хожигдол` : 'Тоглолт хийгээгүй';
 function lobby() {
-  const top = h('div', { cls: 'top' }, btn('‹ Гарах', close, 'g'), h('h1', {}, NAME[app]), btn('Дүрэм', () => rules(app), 'g'));
+  const top = h('div', { cls: 'top' }, btn('‹ Гарах', close, 'g'), h('h1', {}, NAME[app]), h('div', { cls: 'row', style: 'gap:6px' }, mute(), btn('Дүрэм', () => rules(app), 'g')));
   const saved = botLoad(), me = L && !L.error && signed() ? L.me : null, out = [top];
   out.push(h('div', { cls: 'c rt' }, ic(ICON[app](), ''), h('div', {}, h('small', {}, 'Миний оноо'), h('div', {}, h('b', {}, String(me ? me[app].r : START))), h('small', {}, me ? record(me[app]) : ''))));
   out.push(h('div', { cls: 'two' }, btn('👋 Найзаа урих', invite), btn('🤖 Боттой тоглох', botSheet, 'r')));
@@ -178,6 +183,7 @@ function show(g) {
 let memo = {}; const pos = () => { const k = cur.game + cur.list.join(' '); return memo.k === k ? memo.p : (memo = { k, p: replay(cur.game, cur.list) }).p; };
 function finale() {
   const g = cur, won = g.win === g.me; if (sheetEl) closeSheet();
+  snd.play(!g.win ? 'quest' : won ? 'level' : 'down'); if (won) for (let i = 0; i < 4; i++) setTimeout(() => { if (!root.hidden) burst(innerWidth * (.2 + Math.random() * .6), innerHeight * (.2 + Math.random() * .3), 34, 190); }, i * 320);
   sheet(h('p', { cls: 'big' }, !g.win ? '🤝 Тэнцлээ' : won ? '🎉 Хожлоо!' : 'Энэ удаа хожигдлоо'), h('p', {}, WHY[g.why] || ''), g.bot ? '' : h('p', {}, 'Оноо: ', h('b', {}, String(g.you.r)), ' ', diff(g.dr)),
     h('div', { cls: 'two' }, btn('Дахин тоглох', () => g.bot ? (closeSheet(), openGame({ ...g, list: [], st: 'on', win: null, why: null, me: -g.me }), botSave()) : challenge(g.opp.u, g.game)), btn('Нүүр', toLobby, 'g')), btn('Хөлгийг харах', closeSheet, 'g'));
 }
@@ -215,14 +221,22 @@ function board(P, moved) {
     else acts.push(btn(g.offer === 'me' ? 'Тэнцээ санал болгосон' : '🤝 Тэнцэх үү?', () => send('draw'), 'g', { disabled: !!g.offer || !g.canOffer }), btn(g.list.length < 2 ? 'Цуцлах' : 'Бууж өгөх', () => giveUp(), 'g'));
     if (!g.left && g.turn !== g.me) acts.unshift(btn(g.list.length < 2 ? 'Цуцлах' : 'Хожлоо авах', () => send('claim')));
   }
-  page.replaceChildren(h('div', { cls: 'top' }, btn('‹ Буцах', toLobby, 'g'), h('h1', {}, NAME[g.game]), h('div', { cls: 'row', style: 'gap:6px' }, btn('⇅', () => { flip = !flip; board(pos()); }, 'g', { 'aria-label': 'Хөлгийг эргүүлэх' }), btn('?', () => rules(g.game), 'g', { 'aria-label': 'Дүрэм' }))),
+  page.replaceChildren(h('div', { cls: 'top' }, btn('‹ Буцах', toLobby, 'g'), h('h1', {}, NAME[g.game]), h('div', { cls: 'row', style: 'gap:6px' }, mute(), btn('⇅', () => { flip = !flip; board(pos()); }, 'g', { 'aria-label': 'Хөлгийг эргүүлэх' }), btn('?', () => rules(g.game), 'g', { 'aria-label': 'Дүрэм' }))),
     strip(P, -g.me, opp, g.bot ? LEVEL[g.level] : g.opp[g.game].r, !g.bot && g.opp.on), grid, strip(P, g.me, me, g.bot ? '' : g.you.r), h('p', { cls: 'st', role: 'status' }, text), h('div', { cls: 'two' }, acts));
   if (focus != null) grid.querySelector(`[data-i="${focus}"]`)?.focus({ preventScroll: true });
   if (moved && last && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
     const at = i => grid.children[up ? n * n - 1 - i : i].getBoundingClientRect(), end = at(last.to), path = last.path || [last.from, last.to], el = grid.querySelector(`[data-i="${last.to}"] .p`);
     if (el && !skipAnim) { el.style.zIndex = 9; el.parentNode.style.zIndex = 9; el.animate(path.map(i => { const r = at(i); return { transform: `translate(${r.x - end.x}px,${r.y - end.y}px)` }; }), { duration: 180 * (path.length - 1) + 60, easing: 'ease-in-out' }).onfinish = () => { el.parentNode.style.zIndex = ''; }; }
   }
+  if (moved && last) impact(P, i => grid.children[up ? n * n - 1 - i : i].getBoundingClientRect(), last, skipAnim ? 0 : 180 * ((last.path || [0, 0]).length - 1) + 40, ck >= 0);
   skipAnim = false;
+}
+// нүүдлийн дуу; идэгдсэн дүрс хэлтэрхий болж үсэрнэ
+function impact(P, at, last, ms, check) {
+  const was = replay(cur.game, cur.list.slice(0, -1)).s.b, side = Math.sign(was[last.from]), dead = was.flatMap((p, i) => p && Math.sign(p) !== side && Math.sign(P.s.b[i]) !== Math.sign(p) ? [i] : []);
+  setTimeout(() => { if (root.hidden) return; snd.play(dead.length ? 'bonk' : 'put'); if (check) snd.play('horn');
+    for (const i of dead) { const r = at(i), x = r.x + r.width / 2, y = r.y + r.height / 2, C = side > 0 ? ['#2f6fb0', '#7fb6e8', '#f0c24b'] : ['#fff8ea', '#e2cfa8', '#f0c24b']; for (let k = 0; k < 16; k++) { const a = Math.random() * 6.28, d = r.width * (.5 + Math.random()); fx(x, y, Math.cos(a) * d, Math.sin(a) * d + 14, '', `width:${5 + k % 3 * 3}px;height:${5 + k % 2 * 4}px;background:${C[k % 3]};border-radius:${k % 2 ? '50%' : '2px'}`, 520 + Math.random() * 300); } }
+  }, ms);
 }
 let skipAnim = false;
 function tap(i) {
@@ -257,8 +271,8 @@ function giveUp() {
 }
 
 // ---- нээх, хаах
-function close() { root.hidden = true; clearTimeout(pollT); clearTimeout(wsT); stopBot(); closeSheet(); const s = ws; ws = null; if (s) { s.onclose = null; s.close(); } goHome(); }
+function close() { root.hidden = true; snd.music(); clearTimeout(pollT); clearTimeout(wsT); stopBot(); closeSheet(); const s = ws; ws = null; if (s) { s.onclose = null; s.close(); } goHome(); }
 async function enter() { connect(); if (code.get() && signed()) { await join(code.get()); if (view === 'game') return; } refresh(); }
-export function open(home, which) { goHome = home; if (GAMES[which]) app = which; root.hidden = false; L = null; view = 'lobby'; cur = null; lobby(); enter(); poll(); }
+export function open(home, which) { goHome = home; if (GAMES[which]) app = which; root.hidden = false; snd.music('hall'); L = null; view = 'lobby'; cur = null; lobby(); enter(); poll(); }
 // account нээж, нэвтэрч дуусмагц үргэлжлүүлнэ
 let was = signed(); new MutationObserver(() => { if (signed() !== was) { was = signed(); L = null; if (!root.hidden && view === 'lobby') { lobby(); enter(); } } }).observe(document.getElementById('ask'), { attributes: true });
