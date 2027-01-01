@@ -1,8 +1,8 @@
 // 🎯 3D Буудлага: ард талын камер, Shift Lock, буу/хутга, зомбигийн давалгаа (three.js, MIT)
 const THREE_URL='https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js';
 function shooter(){say('Ачаалж байна...');
- if(window.THREE)return shooterGo();
- const sc=document.createElement('script');sc.src=THREE_URL;sc.onload=()=>{if(!$('mini').hidden&&!$('home').hidden)shooterGo()};sc.onerror=()=>say('Ачаалж чадсангүй. Интернэтээ шалгаад «Дахин» дар.');document.head.append(sc)}
+ if(window.THREE)return shooterPick();
+ const sc=document.createElement('script');sc.src=THREE_URL;sc.onload=()=>{if(!$('mini').hidden&&!$('home').hidden)shooterPick()};sc.onerror=()=>say('Ачаалж чадсангүй. Интернэтээ шалгаад «Дахин» дар.');document.head.append(sc)}
 document.head.insertAdjacentHTML('beforeend',`<style>
 .sh{position:fixed;inset:0;z-index:7;background:#1a1440;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden;font:800 16px Rubik,system-ui;color:#fff}
 .sh canvas.v{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -31,13 +31,23 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .sh .pop{position:absolute;left:50%;top:40%;pointer-events:none;color:#ffe14d;font-size:26px;white-space:nowrap;text-shadow:0 3px 0 #7a3b00;animation:shpop .8s ease-out forwards}
 .sh .pop.hs{top:30%;color:#ff4d5e;font-size:clamp(30px,7vw,46px);font-style:italic;text-shadow:0 3px 0 #fff,0 6px 0 #5a0010,0 0 20px #000}
 @keyframes shpop{0%{transform:translate(-50%,0) scale(.4);opacity:0}25%{transform:translate(-50%,-14px) scale(1.2);opacity:1}100%{transform:translate(-50%,-70px) scale(1);opacity:0}}
+.sh.pick{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:70px 16px 24px;overflow:auto;background:linear-gradient(#241a6b,#6d4bc4 45%,#f0729a 80%,#ffc27a)}.sh.pick h2{margin:0;font-size:26px;text-align:center}
+.sh .maps{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}.sh .maps button{position:static;display:flex;flex-direction:column;align-items:center;gap:6px;width:min(240px,80vw);padding:20px 12px;border-radius:20px;font-size:20px}.sh .maps b{font-size:54px}.sh .maps small{font-size:13px;opacity:.85}
+.sh .other{left:50%;top:calc(58% + 76px);transform:translateX(-50%);padding:11px 22px;border-radius:14px;white-space:nowrap}
 .sh .again{left:50%;top:58%;transform:translateX(-50%);padding:16px 38px;border-radius:18px;background:linear-gradient(#45d66a,#1f8f45);font-size:24px}
 </style>`);
 let shSound=true,shAudio;
 function beep(f,to,d,type='square',v=.05){if(!shSound)return;try{shAudio||=new AudioContext();const a=shAudio,o=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d)}catch(e){}}
 // «Headshot!» гэж дуугаар хэлнэ (browser-ийн өөрийн хоолой; 🔇 үед чимээгүй)
 function shout(text,vol=1){if(!shSound||!window.speechSynthesis)return;try{const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=1.15;u.pitch=.7;u.volume=vol;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
-function shooterGo(){const T=THREE,touch=matchMedia('(pointer:coarse)').matches;say('');
+// газрын зураг сонгох
+function shooterPick(){say('');document.querySelector('.sh')?.remove();
+ const el=document.createElement('div');el.className='sh pick';
+ el.innerHTML=`<button type="button" class="x" aria-label="Гарах">✕</button><h2>🗺 Газрын зургаа сонго</h2><div class="maps"><button type="button" data-map="village"><b>🏡</b>Тосгон<small>байшин, оршуулгын газар</small></button><button type="button" data-map="ub"><b>🏙</b>Улаанбаатар төв<small>Сүхбаатарын талбай орчим</small></button></div>`;
+ document.body.append(el);el.querySelector('.x').onclick=()=>{el.remove();$('back').click()};
+ for(const b of el.querySelectorAll('[data-map]'))b.onclick=()=>{el.remove();shooterGo(b.dataset.map)};
+ const watch=setInterval(()=>{if(!el.isConnected)return clearInterval(watch);if($('mini').hidden||$('home').hidden){clearInterval(watch);el.remove()}},300)}
+function shooterGo(map='village'){const T=THREE,touch=matchMedia('(pointer:coarse)').matches;say('');
  document.querySelector('.sh')?.remove();
  const el=document.createElement('div');el.className='sh';
  el.innerHTML=`<canvas class="v"></canvas><div class="red"></div><div class="cross"><i></i><i></i><i></i><i></i></div><div class="hud"><span></span><span></span><span></span><span class="hp"><i></i><b></b></span></div><canvas class="rad" width="200" height="200"></canvas><div class="msg" role="status"></div><div class="joy" hidden><i></i></div><button type="button" class="x" aria-label="Гарах">✕</button><button type="button" class="snd" aria-label="Дуу">${shSound?'🔊':'🔇'}</button><button type="button" class="lk" aria-pressed="true"></button><button type="button" class="rl" aria-label="Цэнэглэх">🔄</button><button type="button" class="jp" aria-label="Үсрэх">⤴</button><button type="button" class="sw" aria-label="Буу, хутга солих">🔪</button><button type="button" class="fire" aria-label="Буудах">🔫</button>`;
@@ -60,26 +70,28 @@ function shooterGo(){const T=THREE,touch=matchMedia('(pointer:coarse)').matches;
  for(let i=0;i<22;i++){const a=i/22*6.283,r=175+rnd(30),h=30+rnd(40),m=add(new T.ConeGeometry(28+rnd(20),h,6),i%2?'#5c4a8c':'#72599a',Math.cos(a)*r,h/2-2,Math.sin(a)*r,scene,false);add(new T.ConeGeometry(5,h*.24,6),'#fbe9f2',0,h*.39,0,m,false)}
  const ground=add(new T.CircleGeometry(260,48),'#3f8f55',0,-.06,0);ground.rotation.x=-Math.PI/2;
  const tex=canvasTex(128,128,g=>{g.fillStyle='#5cbf62';g.fillRect(0,0,128,128);g.fillStyle='#52b05a';g.fillRect(0,0,64,64);g.fillRect(64,64,64,64);for(let i=0;i<420;i++){g.fillStyle=['#6fd072','#48a052','#63c768'][i%3];g.fillRect(rnd(126),rnd(126),2,3)}});tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(19,19);tex.anisotropy=8;
+ const city=map==='ub';if(city){const g=tex.image.getContext('2d');g.fillStyle='#b9b4ad';g.fillRect(0,0,128,128);g.fillStyle='#aca69f';g.fillRect(0,0,64,64);g.fillRect(64,64,64,64);g.strokeStyle='#8e8982';g.lineWidth=2;for(const a of[0,64,128]){g.beginPath();g.moveTo(a,0);g.lineTo(a,128);g.moveTo(0,a);g.lineTo(128,a);g.stroke()}tex.needsUpdate=true}
  const floor=add(new T.PlaneGeometry(120,120),new T.MeshStandardMaterial({map:tex,roughness:.95}));floor.rotation.x=-Math.PI/2;
- const ring=add(new T.RingGeometry(5.4,6,48),lit('#ffe9a8'),0,.012,0,scene,false);ring.rotation.x=-Math.PI/2;
+ const ring=add(new T.RingGeometry(5.4,6,48),lit('#ffe9a8'),0,.012,0,scene,false);ring.rotation.x=-Math.PI/2;ring.visible=!city;
  const L=59,walls=[];for(const[w,d,x,z]of[[120,1,0,-60],[120,1,0,60],[1,120,-60,0],[1,120,60,0]]){walls.push(box(w,2.6,d,'#7d6fa8',x,1.3,z));box(w+.3,.35,d+.3,'#c9bce8',x,2.75,z);box(w===1?1.06:w,.14,d===1?1.06:d,lit('#57f0ff'),x,2.1,z,scene,false)}
  for(const[x,z]of[-59.4,-30,0,30,59.4].flatMap(a=>[[a,-59.4],[a,59.4],[-59.4,a],[59.4,a]])){cyl(.45,.6,4.4,'#5b4b87',x,2.2,z);ball(.42,lit('#ffd46a'),x,4.7,z,scene,false);glow('#ffb347',3.4,x,4.7,z)}
- const crates=[[-8,-6,3],[7,-9,2.4],[11,6,3],[-12,9,2.4],[0,-14,2],[-3,8,2],[15,-2,2],[-17,-12,3],[28,14,3],[34,-8,2.4],[-30,4,3],[-42,-26,2.4],[20,38,3],[-14,34,2.4],[2,46,2],[46,30,3],[-46,38,3],[42,-42,2.4],[10,-36,3],[-22,-44,2]];
+ const crates=city?[[-14,4,2.4],[14,4,2.4],[-20,-26,3],[20,-26,3],[8,22,2],[-10,22,2],[-30,-2,2.4],[30,-2,2.4],[0,-26,2]]:[[-8,-6,3],[7,-9,2.4],[11,6,3],[-12,9,2.4],[0,-14,2],[-3,8,2],[15,-2,2],[-17,-12,3],[28,14,3],[34,-8,2.4],[-30,4,3],[-42,-26,2.4],[20,38,3],[-14,34,2.4],[2,46,2],[46,30,3],[-46,38,3],[42,-42,2.4],[10,-36,3],[-22,-44,2]];
  // байшин: [x,z,өргөн,урт]
- const houses=[[-30,-18,9,7],[26,-24,8,8],[30,32,10,7],[-34,22,7,9],[0,-48,11,6],[48,6,6,10]];
+ const houses=city?[]:[[-30,-18,9,7],[26,-24,8,8],[30,32,10,7],[-34,22,7,9],[0,-48,11,6],[48,6,6,10]];
  const blocks=crates.map(([x,z,s])=>{const m=box(s,s,s,'#d99a55',x,s/2,z);for(const y of[-1,1])box(s+.1,.22,s+.1,'#8a5230',0,y*(s/2-.12),0,m);for(const[a,b]of[[-1,-1],[-1,1],[1,-1],[1,1]])box(.24,s+.04,.24,'#8a5230',a*(s/2-.08),0,b*(s/2-.08),m);return m});
  for(let i=0;i<90;i++){const a=i*.07+Math.random()*.05,r=88+rnd(40),x=Math.cos(a)*r,z=Math.sin(a)*r,s=.8+Math.random()*.7,g=new T.Group();cyl(.35,.5,2,'#6e4428',0,1,0,g);const leaf=['#2f9e63','#3fb56c','#f08bb4','#2b8a70'][i%4];for(let j=0;j<3;j++)add(new T.ConeGeometry(2.3-j*.5,2.4,8),leaf,0,2.6+j*1.15,0,g);g.scale.setScalar(s);g.position.set(x,0,z);scene.add(g)}
  const scatter=(geo,col,n,y,s)=>{const m=new T.InstancedMesh(geo,mat(col),n),o=new T.Object3D();for(let i=0;i<n;i++){o.position.set(Math.random()*117-58.5,y,Math.random()*117-58.5);o.rotation.y=Math.random()*6;o.scale.setScalar(s*(.7+Math.random()*.6));o.updateMatrix();m.setMatrixAt(i,o.matrix)}m.receiveShadow=true;scene.add(m)};
- scatter(new T.ConeGeometry(.09,.4,4),'#4fae4f',2200,.16,1);for(const c of['#ffffff','#ff8fbe','#ffd93d','#b79bff'])scatter(new T.IcosahedronGeometry(.085,0),c,160,.18,1);
+ if(!city){scatter(new T.ConeGeometry(.09,.4,4),'#4fae4f',2200,.16,1);for(const c of['#ffffff','#ff8fbe','#ffd93d','#b79bff'])scatter(new T.IcosahedronGeometry(.085,0),c,160,.18,1)}
  // байшингууд
  const houseMeshes=houses.map(([x,z,w,d],i)=>{const h=4.2,m=box(w,h,d,['#c8b08e','#9fb0c9','#c9a0a0'][i%3],x,h/2,z);box(w+.5,.3,d+.5,'#5a3b52',0,h/2+.1,0,m);const roof=add(new T.ConeGeometry(Math.max(w,d)*.72,2.8,4),'#a1455c',0,h/2+1.6,0,m);roof.rotation.y=Math.PI/4;roof.scale.set(w/Math.max(w,d),1,d/Math.max(w,d));
   for(const k of[-1,1]){for(const u of[-.28,.28]){box(1.1,1,.12,lit('#ffd46a'),u*w,.2,k*(d/2+.02),m,false);box(1.3,.16,.18,'#5a3b52',u*w,-.38,k*(d/2+.02),m,false)}}box(1.3,2.4,.14,'#4a2c22',0,-h/2+1.2,d/2+.03,m,false);return m});
  // оршуулгын газар, хатсан мод
- for(let i=0;i<46;i++){const x=-52+(i%8)*3.4+(Math.random()-.5),z=40+(i/8|0)*3.1,g=new T.Group();if(i%3){box(.8,1.1,.22,'#8f93a8',0,.55,0,g);cyl(.4,.4,.22,'#8f93a8',0,1.1,0,g).rotation.x=Math.PI/2}else{box(.22,1.4,.2,'#6e4428',0,.7,0,g);box(.8,.2,.2,'#6e4428',0,1.05,0,g)}box(.9,.12,1.6,'#6a5138',0,.06,.9,g);g.position.set(x,0,z);g.rotation.y=(Math.random()-.5)*.4;g.rotation.z=(Math.random()-.5)*.18;scene.add(g)}
- for(let i=0;i<22;i++){const x=(i%2?1:-1)*(10+rnd(46)),z=rnd(100)-50;if(houses.some(([a,b,w,d])=>Math.abs(x-a)<w&&Math.abs(z-b)<d))continue;const g=new T.Group();cyl(.16,.34,3.4,'#4a3340',0,1.7,0,g,7);for(const[a,y,l]of[[.9,2.4,1.6],[-1,2.9,1.4],[.5,3.5,1.1]]){const br=cyl(.06,.11,l,'#4a3340',Math.sin(a)*l*.45,y+Math.cos(a)*l*.3,0,g,5);br.rotation.z=-a}g.position.set(x,0,z);g.rotation.y=rnd(6);scene.add(g)}
+ for(let i=0;!city&&i<46;i++){const x=-52+(i%8)*3.4+(Math.random()-.5),z=40+(i/8|0)*3.1,g=new T.Group();if(i%3){box(.8,1.1,.22,'#8f93a8',0,.55,0,g);cyl(.4,.4,.22,'#8f93a8',0,1.1,0,g).rotation.x=Math.PI/2}else{box(.22,1.4,.2,'#6e4428',0,.7,0,g);box(.8,.2,.2,'#6e4428',0,1.05,0,g)}box(.9,.12,1.6,'#6a5138',0,.06,.9,g);g.position.set(x,0,z);g.rotation.y=(Math.random()-.5)*.4;g.rotation.z=(Math.random()-.5)*.18;scene.add(g)}
+ for(let i=0;!city&&i<22;i++){const x=(i%2?1:-1)*(10+rnd(46)),z=rnd(100)-50;if(houses.some(([a,b,w,d])=>Math.abs(x-a)<w&&Math.abs(z-b)<d))continue;const g=new T.Group();cyl(.16,.34,3.4,'#4a3340',0,1.7,0,g,7);for(const[a,y,l]of[[.9,2.4,1.6],[-1,2.9,1.4],[.5,3.5,1.1]]){const br=cyl(.06,.11,l,'#4a3340',Math.sin(a)*l*.45,y+Math.cos(a)*l*.3,0,g,5);br.rotation.z=-a}g.position.set(x,0,z);g.rotation.y=rnd(6);scene.add(g)}
  const motes=[];for(let i=0;i<110;i++){const m=glow(i%2?'#ffe9a0':'#ffb3d1',.3,Math.random()*110-55,1+Math.random()*5,Math.random()*110-55);motes.push([m,Math.random()*6])}
- const solid=(x,z,r)=>Math.abs(x)>L-r||Math.abs(z)>L-r||crates.some(([a,b,s])=>Math.abs(x-a)<s/2+r&&Math.abs(z-b)<s/2+r)||houses.some(([a,b,w,d])=>Math.abs(x-a)<w/2+r&&Math.abs(z-b)<d/2+r);
- blocks.push(...houseMeshes);
+ const town=city?ubCity({T,scene,add,box,cyl,ball,mat,lit,canvasTex}):{rects:[],meshes:[]},rects=[...houses,...town.rects];
+ const solid=(x,z,r)=>Math.abs(x)>L-r||Math.abs(z)>L-r||crates.some(([a,b,s])=>Math.abs(x-a)<s/2+r&&Math.abs(z-b)<s/2+r)||rects.some(([a,b,w,d])=>Math.abs(x-a)<w/2+r&&Math.abs(z-b)<d/2+r);
+ blocks.push(...houseMeshes,...town.meshes);
  // зам олох тор: тоглогчоос эхэлж нүд бүр хүртэлх алхмыг тоолно
  const N=L*2,way=new Int16Array(N*N),cell=v=>Math.max(0,Math.min(N-1,Math.floor(v+L))),STEPS=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];let wayT=0,wall;
  const blocked=()=>wall||=Uint8Array.from({length:N*N},(_,k)=>solid(k%N-L+.5,(k/N|0)-L+.5,.95)?1:0);
@@ -140,7 +152,7 @@ function shooterGo(){const T=THREE,touch=matchMedia('(pointer:coarse)').matches;
   else spark(end,'#d9c7a0',3,2);
   if(!ammo)reloadGun();info()}
  function end(won){over=true;lock=false;unlock();showLock();const p=Math.floor(kills/2)+(won?20:0);if(p)win(p);msg.innerHTML=(won?'🏆 Чи яллаа!':'💥 Чи ялагдлаа')+`<br><small>🧟 ${kills} зомби${p?`, +${p} оноо`:''}</small>`;beep(won?400:300,won?1200:60,.8,'triangle',.1);
-  const b=document.createElement('button');b.type='button';b.className='again';b.textContent='↻ Дахин';b.onclick=()=>{quit();shooterGo()};el.append(b);info()}
+  const b=document.createElement('button');b.type='button';b.className='again';b.textContent='↻ Дахин';b.onclick=()=>{quit();shooterGo(map)};const o=document.createElement('button');o.type='button';o.className='other';o.textContent='🗺 Газрын зураг солих';o.onclick=()=>{quit();shooterPick()};el.append(b,o);info()}
  // ── удирдлага ──
  const keys={},joy=q('.joy'),lk=q('.lk');let move=null,look=null,firing=false;
  const grab=()=>{if(!touch)try{cv.requestPointerLock?.()?.catch?.(()=>{})}catch(e){}},unlock=()=>{if(document.pointerLockElement===cv)document.exitPointerLock()};
@@ -205,7 +217,7 @@ function shooterGo(){const T=THREE,touch=matchMedia('(pointer:coarse)').matches;
   for(const c of clouds)c.position.x+=dt*.6,c.position.x>230&&(c.position.x=-230);for(const[m,k]of motes)m.position.y+=Math.sin(clock*1.5+k)*dt*.25;
   placeCam();if(shake){cam.position.x+=(Math.random()-.5)*shake*.4;cam.position.y+=(Math.random()-.5)*shake*.4}sky.position.copy(cam.position);sun.position.set(P.x+20,26,P.z-16);sun.target.position.set(P.x,0,P.z);radar();ren.render(scene,cam)}
  info();tell(touch?'Зүүн талд чирж яв · баруун талд чирж хар':'Хулганаа хөдөлгөж хар · WASD явах · Shift гүйх · Space үсрэх · Q хутга · E түгжээ',3);
- el.sim={swap,jump,keys,placeCam,solid,P,bots:()=>bots,cam,shoot,toggleLock,locked:()=>lock,state:()=>({wave,kills,ammo,hp:Math.round(P.hp),over,n:bots.length}),run:s=>{for(let i=0;i<s*60&&!over;i++)step(1/60)},
+ el.sim={map,swap,jump,keys,placeCam,solid,P,bots:()=>bots,cam,shoot,toggleLock,locked:()=>lock,state:()=>({wave,kills,ammo,hp:Math.round(P.hp),over,n:bots.length}),run:s=>{for(let i=0;i<s*60&&!over;i++)step(1/60)},
   aim:t=>{for(let i=0;i<4;i++){placeCam();const dx=t.g.position.x-cam.position.x,dz=t.g.position.z-cam.position.z;P.yaw=Math.atan2(-dx,-dz);P.pitch=Math.atan2(1.1*t.s-cam.position.y,Math.hypot(dx,dz))}}};
  let last=performance.now();
  function frame(now){if(!el.isConnected||$('mini').hidden||$('home').hidden)return quit();requestAnimationFrame(frame);

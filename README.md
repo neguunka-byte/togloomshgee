@@ -28,3 +28,4 @@
 | public/games/tower/tower.js | Цайз хамгаалах |
 | public/js/pretty.js | Нийтлэг гоёл: загвар, салют, эффект |
 | public/games/shooter/shooter.js | 3D Буудлага |
+| public/games/shooter/ub.js | 3D Буудлагын Улаанбаатар төв газрын зураг |
