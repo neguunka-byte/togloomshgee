@@ -87,8 +87,47 @@ export class Board extends DurableObject {
 // Mongol-D өрөө: мессеж дамжуулагч. Эхэлж орсон нь эзэн; зочдын мессеж эзэнд, эзнийх бүх зочинд очно
 export class Room extends DurableObject {
   peers() { return this.ctx.getWebSockets().map(ws => ({ ws, ...ws.deserializeAttachment() })).filter(p => p.id); }
+  // 🌍 Блок Аренагийн нийтийн сервер: эзэнгүй, 8 хүртэл хүн, мөрийг бусдад нь дамжуулна
+  send(o, skip) { const m = JSON.stringify(o); for (const p of this.peers()) if (p.id !== skip) try { p.ws.send(m); } catch (e) {} }
+  async arena(url) {
+    const [client, ws] = Object.values(new WebSocketPair());
+    const empty = !this.peers().length;
+    if (empty) await this.ctx.storage.deleteAll();
+    const saved = [...await this.ctx.storage.list({ prefix: 'b:' })].map(([k, v]) => [k.slice(2), v]);
+    this.ctx.acceptWebSocket(ws);
+    const peers = this.peers();
+    if (peers.length >= 8) {
+      ws.serializeAttachment({});
+      ws.send(JSON.stringify({ t: 'err', why: 'full' }));
+      ws.close(1000, 'full');
+    } else {
+      const id = 1 + Math.max(0, ...peers.map(p => p.id)), name = clean(url.searchParams.get('name')) || 'Тоглогч';
+      ws.serializeAttachment({ id, name, pub: true, k: 0, d: 0 });
+      ws.send(JSON.stringify({ t: 'hi', id, players: peers.map(p => ({ id: p.id, name: p.name, k: p.k, d: p.d })), blocks: saved }));
+      this.send({ t: 'join', id, name }, id);
+    }
+    return new Response(null, { status: 101, webSocket: client });
+  }
+  async arenaMessage(ws, me, d) {
+    if (d.t === 'in' || d.t === 'shot') this.send({ ...d, from: me.id }, me.id);
+    else if (d.t === 'hit') this.peers().find(p => p.id === d.to)?.ws.send(JSON.stringify({ ...d, from: me.id }));
+    else if (d.t === 'buy') {
+      const c = d.c;
+      if (!Array.isArray(c) || c.length !== 3 || !c.every(n => Number.isInteger(n) && Math.abs(n) <= 24)) return;
+      this.send({ t: 'buy', c, v: d.v ? 5 : 0 }, me.id);
+      await this.ctx.storage.put('b:' + c.join(','), d.v ? 5 : 0);
+      if ((await this.ctx.storage.list({ prefix: 'b:', limit: 700 })).size >= 700) { await this.ctx.storage.deleteAll(); this.send({ t: 'reset' }); }
+    } else if (d.t === 'die') {
+      ws.serializeAttachment({ ...ws.deserializeAttachment(), d: me.d + 1 });
+      const killer = this.peers().find(p => p.id === d.by && p.id !== me.id);
+      if (killer) killer.ws.serializeAttachment({ ...killer.ws.deserializeAttachment(), k: killer.k + 1 });
+      this.send({ t: 'score', list: this.peers().map(p => ({ id: p.id, k: p.k, d: p.d })) });
+    }
+  }
   fetch(req) {
-    const url = new URL(req.url), [client, ws] = Object.values(new WebSocketPair());
+    const url = new URL(req.url);
+    if (url.pathname === '/api/arena') return this.arena(url);
+    const [client, ws] = Object.values(new WebSocketPair());
     this.ctx.acceptWebSocket(ws);
     const peers = this.peers(), host = peers.find(p => p.host), create = url.searchParams.has('new');
     const why = create ? peers.length && 'taken' : !host ? 'none' : peers.length >= 10 && 'full';
@@ -110,6 +149,7 @@ export class Room extends DurableObject {
     let d;
     try { d = JSON.parse(msg); } catch (e) { return; }
     if (!d || typeof d.t !== 'string') return;
+    if (me.pub) return this.arenaMessage(ws, me, d);
     if (!me.host) {
       if (!['team', 'in', 'hit', 'shot', 'buy', 'pick'].includes(d.t)) return;
       this.peers().find(p => p.host)?.ws.send(JSON.stringify({ ...d, from: me.id }));
@@ -122,6 +162,7 @@ export class Room extends DurableObject {
     try { ws.close(1000); } catch (e) {}
     if (!me?.id) return;
     ws.serializeAttachment({});
+    if (me.pub) return this.send({ t: 'left', from: me.id });
     for (const p of this.peers()) {
       if (me.host) { p.ws.send(JSON.stringify({ t: 'closed' })); p.ws.serializeAttachment({}); p.ws.close(1000); }
       else if (p.host) p.ws.send(JSON.stringify({ t: 'left', from: me.id }));
@@ -137,6 +178,12 @@ export default {
       if (req.headers.get('upgrade') !== 'websocket' || !/^\d{4}$/.test(code) || (origin && ![url.host, 'neguun.976.mn'].includes(new URL(origin).host)))
         return new Response('bad', { status: 400 });
       return env.ROOM.get(env.ROOM.idFromName(code)).fetch(req);
+    }
+    if (url.pathname === '/api/arena') {
+      const origin = req.headers.get('origin');
+      if (req.headers.get('upgrade') !== 'websocket' || (origin && ![url.host, 'neguun.976.mn'].includes(new URL(origin).host)))
+        return new Response('bad', { status: 400 });
+      return env.ROOM.get(env.ROOM.idFromName('arena-1')).fetch(req);
     }
     if (url.pathname.startsWith('/api/dad/')) return dad(req, env, url.pathname.slice(9));
     const board = () => env.BOARD.get(env.BOARD.idFromName('main'));
