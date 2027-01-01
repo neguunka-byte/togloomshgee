@@ -141,12 +141,15 @@ function shooterGo(){const T=THREE,touch=matchMedia('(pointer:coarse)').matches;
  function toggleLock(){if(over)return;lock=!lock;if(lock){faceCam();grab()}else unlock();showLock();beep(lock?500:350,lock?800:220,.1,'triangle',.05)}
  lk.onclick=toggleLock;showLock();grab();
  const turn=(dx,dy,k)=>{P.yaw-=dx*k;P.pitch=Math.max(-.75,Math.min(.6,P.pitch-dy*k))};
+ // хулгана түгжигдсэн үед setPointerCapture алдаа шиддэг тул хамгаална
+ const hold=id=>{if(document.pointerLockElement!==cv)try{cv.setPointerCapture(id)}catch(_){}};cv.oncontextmenu=e=>e.preventDefault();
  cv.onpointerdown=e=>{e.preventDefault();if(over)return;
-  if(e.pointerType==='mouse'){if(lock||document.pointerLockElement===cv){if(e.button)return;grab();cv.setPointerCapture(e.pointerId);firing=true;shoot()}else{look={id:e.pointerId,x:e.clientX,y:e.clientY,moved:0};cv.setPointerCapture(e.pointerId)}return}
-  cv.setPointerCapture(e.pointerId);if(e.clientX<innerWidth*.45&&!move){move={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};joy.hidden=false;joy.style.left=e.clientX+'px';joy.style.top=e.clientY+'px';joy.firstChild.style.transform=''}else if(!look)look={id:e.pointerId,x:e.clientX,y:e.clientY,moved:0}};
+  // хулгана: зүүн товч (Mouse 1) буудна, дараад барихад тасралтгүй. Түгжээгүй үед чирж камер эргүүлнэ.
+  if(e.pointerType==='mouse'){if(lock){if(e.button)return;grab();hold(e.pointerId)}else{look={id:e.pointerId,x:e.clientX,y:e.clientY};hold(e.pointerId);if(e.button)return}firing=true;shoot();return}
+  hold(e.pointerId);if(e.clientX<innerWidth*.45&&!move){move={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};joy.hidden=false;joy.style.left=e.clientX+'px';joy.style.top=e.clientY+'px';joy.firstChild.style.transform=''}else if(!look)look={id:e.pointerId,x:e.clientX,y:e.clientY}};
  cv.onpointermove=e=>{if(move&&e.pointerId===move.id){let x=e.clientX-move.x,y=e.clientY-move.y,d=Math.hypot(x,y),m=Math.min(1,48/(d||1));x*=m;y*=m;move.dx=x/48;move.dy=y/48;joy.firstChild.style.transform=`translate(${x}px,${y}px)`}
-  else if(look&&e.pointerId===look.id&&!document.pointerLockElement){const dx=e.clientX-look.x,dy=e.clientY-look.y;look.x=e.clientX;look.y=e.clientY;look.moved+=Math.abs(dx)+Math.abs(dy);turn(dx,dy,.0065)}};
- cv.onpointerup=cv.onpointercancel=e=>{if(move&&e.pointerId===move.id){move=null;joy.hidden=true}if(look&&e.pointerId===look.id){if(e.pointerType==='mouse'&&look.moved<6&&!document.pointerLockElement)shoot();look=null}firing=false};
+  else if(look&&e.pointerId===look.id&&!document.pointerLockElement){const dx=e.clientX-look.x,dy=e.clientY-look.y;look.x=e.clientX;look.y=e.clientY;turn(dx,dy,.0065)}};
+ cv.onpointerup=cv.onpointercancel=e=>{if(move&&e.pointerId===move.id){move=null;joy.hidden=true}if(look&&e.pointerId===look.id)look=null;firing=false};
  // Shift Lock: товч дарахгүй, хулгана хөдлөхөд л камер эргэнэ (курсор түгжигдээгүй байсан ч)
  let edge=0;const onMouse=e=>{if(over)return;if(document.pointerLockElement===cv){edge=0;return turn(e.movementX,e.movementY,.0024)}if(!lock||touch||e.target!==cv){edge=0;return}turn(e.movementX,e.movementY,.0042);const x=e.clientX/innerWidth;edge=x<.05?-1:x>.95?1:0},onOut=()=>edge=0,onUp=()=>firing=false;
  el.addEventListener('mouseleave',onOut);
