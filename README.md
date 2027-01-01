@@ -27,3 +27,4 @@
 | public/games/bird/bird.js | Flappy Bird |
 | public/games/tower/tower.js | Цайз хамгаалах |
 | public/js/pretty.js | Нийтлэг гоёл: загвар, салют, эффект |
+| public/games/shooter/shooter.js | 3D Буудлага |
