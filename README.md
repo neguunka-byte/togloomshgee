@@ -29,3 +29,6 @@
 | public/js/pretty.js | Нийтлэг гоёл: загвар, салют, эффект |
 | public/games/shooter/shooter.js | 3D Буудлага |
 | public/games/shooter/ub.js | 3D Буудлагын Улаанбаатар төв газрын зураг |
+| public/games/fruits/fruits.js | Жимсний Арал |
+| public/games/fruits/scenery.js | Жимсний Арлын орчин, гоёл |
+| public/games/fruits/islands.js | Жимсний Арлын цас, цөл, болор, цайзын арлууд |
