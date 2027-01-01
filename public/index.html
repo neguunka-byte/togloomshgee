@@ -165,7 +165,7 @@ function board(){save();say('🏆 Шилдэг 10');let r=[];try{r=Object.keys(l
 $('top').onclick=()=>{const run=()=>{view('mini');board()};$('mr').onclick=run;run()};
 const K={},cx=$('cv').getContext('2d');let P,B,last,coins,far,falls;
 [['kj','j'],['kd','d']].forEach(([id,k])=>{const b=$(id);b.onpointerdown=()=>K[k]=true;b.onpointerup=b.onpointerleave=b.onpointercancel=()=>K[k]=false;b.oncontextmenu=e=>e.preventDefault()});
-const keys={ArrowUp:'j',' ':'j',ArrowDown:'d'};
+const keys={ArrowUp:'j',' ':'j',ArrowDown:'d',Control:'d'};
 ['keydown','keyup'].forEach(t=>addEventListener(t,e=>{const k=keys[e.key];if(k&&!$('obby').hidden&&!$('home').hidden){e.preventDefault();K[k]=t==='keydown'}}));
 let lv,won,wait;
 function block(){const a=B[B.length-1],i=B.length,bar=i%(6-lv)===0&&i<30,y=Math.max(130,Math.min(220,a.y+Math.random()*60-30));B.push({x:a.x+a.w+[35,50,60][lv-1]+Math.random()*(lv<3?15:20),y,w:bar?230:100-lv*10+Math.random()*(45-lv*5),c:`hsl(${i*47%360} 70% 55%)`,coin:!bar&&Math.random()<.6,i,bar})}
