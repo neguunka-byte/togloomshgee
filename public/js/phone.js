@@ -16,7 +16,8 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #phone button i svg{width:100%;height:100%;border-radius:21px}#phone button:hover i{transform:scale(1.06)}#phone button:active i{transform:scale(.9)}
 #phone button:focus-visible{outline:3px solid #fff;outline-offset:4px;border-radius:14px}
 #phone .a1 i{background:linear-gradient(#45a6ff,#2440c8)}#phone .a2 i{background:linear-gradient(#7fd8ff,#bfeaff)}#phone .a3 i{background:linear-gradient(#9a9fb8,#4a4f6a)}#phone .a4 i{background:linear-gradient(#ff6b4a,#b01f46)}
-#phone .a5 i{background:linear-gradient(#3fce7a,#0d7a4c)}#phone .a5 i::after{content:'Тун удахгүй';position:absolute;left:5px;right:5px;bottom:5px;padding:2px 0;border-radius:99px;background:#ffd23a;color:#3b2600;font-size:10px;line-height:1.3;text-align:center;text-shadow:none}
+#phone .a5 i{background:linear-gradient(#3fce7a,#0d7a4c)}#phone .fold{position:fixed;inset:0;z-index:3;display:grid;place-content:center;gap:18px;justify-items:center;background:#1a1f5ecc;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);animation:ph-pop .2s}#phone .fold>b{font-size:26px;font-weight:800;text-shadow:0 2px 8px #0008}#phone .fold>div{display:grid;grid-template-columns:repeat(3,86px);gap:20px 10px;width:308px;min-height:250px;align-content:start;padding:24px 15px;border-radius:36px;background:#ffffff30}#phone .fold i svg{padding:9px;border-radius:0}
+#phone i[data-n]::after{content:attr(data-n);position:absolute;right:-7px;top:-7px;min-width:26px;height:26px;padding:0 6px;border-radius:99px;background:#ff3b30;font-size:14px;line-height:26px;text-align:center;text-shadow:none;box-shadow:0 2px 6px #0006}
 #phone .a3 i::after{content:'🔒';position:absolute;right:-6px;top:-6px;font-size:15px;background:#fff;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;box-shadow:0 2px 6px #0006}
 #phone .toast{margin:22px auto 0;min-height:38px;font-weight:800;font-size:15px;text-align:center}#phone .toast span{display:inline-block;background:#000a;border-radius:99px;padding:9px 18px;animation:ph-pop .25s}
 @keyframes ph-pop{from{transform:scale(.7);opacity:0}}
@@ -43,7 +44,24 @@ $('ap-top').onclick=()=>open('top','top');
 $('ap-me').onclick=()=>$('rename').click();
 const toast=t=>{clearTimeout(tm);p('.toast').innerHTML=`<span>${t}</span>`;tm=setTimeout(()=>p('.toast').textContent='',1800)};
 $('ap-soon').onclick=()=>toast('⏳ Тун удахгүй!');
-$('ap-dad').onclick=()=>toast('👨 Аавын тоглоом тун удахгүй!');
+// 👨 Аавын тоглоом = хавтас. Шинэ тоглоом нэмэхдээ DAD-д нэг мөр нэмнэ: id, нэр, өнгө, дүрс, нээх
+const DAD=[
+ ['chess','Шатар','linear-gradient(#5fc2b4,#1d6d72)',a=>a.piece('chess',2),()=>openDad('chess')],
+ ['draughts','Даам','linear-gradient(#d8483c,#84181f)',a=>a.piece('draughts',1),()=>openDad('draughts')],
+];
+let news={};
+const badge=(i,n)=>{if(n)i.dataset.n=n;else delete i.dataset.n};
+const paintNews=()=>{badge($('ap-dad').querySelector('i'),Object.values(news).reduce((a,b)=>a+b,0));for(const[id]of DAD){const i=ph.querySelector(`#fd-${id} i`);if(i)badge(i,news[id])}};
+const shutDad=()=>{const f=p('.fold');if(f){f.remove();$('ap-dad').focus()}};
+const showDad=()=>import('../games/dad/art.js').then(a=>{p('.fold')?.remove();ph.insertAdjacentHTML('beforeend',`<div class="fold" role="dialog" aria-label="Аавын тоглоом"><b>Аавын тоглоом</b><div>${DAD.map(([id,name,bg,ic])=>app('dapp','fd-'+id,ic(a),name)).join('')}</div></div>`);
+ for(const[id,,bg,,go]of DAD){const b=$('fd-'+id);b.querySelector('i').style.background=bg;b.onclick=go}
+ const f=p('.fold');f.onclick=e=>{if(!e.target.closest('.fold>div'))shutDad()};f.onkeydown=e=>{if(e.key==='Escape')shutDad()};f.querySelector('button').focus({preventScroll:true});paintNews()}).catch(()=>toast('Ачаалж чадсангүй. Интернэтээ шалгаарай.'));
+const openDad=t=>import('../games/dad/dad.js').then(m=>{cur='dad';ph.hidden=true;m.open(()=>{home();showDad();dadNews()},t)}).catch(()=>toast('Ачаалж чадсангүй. Интернэтээ шалгаарай.'));
+// улаан тоо = хүлээж буй урилга, чиний нүүдэл
+async function dadNews(){if(!get('acct'))return;try{const r=await api('dad/lobby',creds());news={};for(const g of r.games||[])if(g.st==='ask'?!g.asked:g.st==='on'&&g.turn===g.me)news[g.game]=(news[g.game]||0)+1;paintNews()}catch(e){}}
+$('ap-dad').onclick=showDad;dadNews();setInterval(()=>{if(!ph.hidden&&!document.hidden)dadNews()},60000);
+// найзын урилгын линк: ?dad=КОД&t=chess
+const inq=new URLSearchParams(location.search),inv=inq.get('dad');if(inv){put('dad:join',inv.slice(0,8));history.replaceState(null,'',location.pathname);openDad(inq.get('t'))}
 $('tophone').onclick=home;
 // апп-аас гарахад нүүр дэлгэц рүү буцна
 for(const id of['back','homebtn','gx'])$(id).addEventListener('click',()=>{if(cur==='fruit'||cur==='shoot'||cur==='top')home()});

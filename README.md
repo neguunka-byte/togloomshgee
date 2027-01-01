@@ -37,3 +37,10 @@
 | public/games/shooter/net.js | Mongol-D найзуудтай: өрөөний код, лобби (сервер: src/worker.js-ийн Room) |
 | public/games/shooter/gfx.js | Mongol-D график: бүтэц, тэнгэр, буу, дүр, чимэглэл, эффект |
 | public/games/shooter/maps.js | Mongol-D-ийн 4 газрын зураг |
+| public/games/dad/dad.js | 👨 Аавын тоглоомын Шатар, Даам апп: нүүр, найзууд, хөлөг |
+| public/games/dad/chess.js | Шатрын дүрэм (FIDE) |
+| public/games/dad/draughts.js | Олон улсын даамын дүрэм (10×10) |
+| public/games/dad/rules.js | Хоёр тоглоомын нийтлэг хэсэг, Elo оноо |
+| public/games/dad/bot.js | Шатар, даамын бот |
+| public/games/dad/art.js | Монгол загвартай хөлөг, дүрсүүд |
+| src/dad.js | Аавын тоглоомын сервер: найз, урилга, тоглолт, оноо |

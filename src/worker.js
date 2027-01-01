@@ -1,5 +1,7 @@
 // Нийтийн Шилдэг жагсаалт: бүх тоглогчийн оноог нэг Durable Object-д хадгална
 import { DurableObject } from 'cloudflare:workers';
+import { Dad, dad } from './dad.js'; // 👨 Аавын тоглоом
+export { Dad };
 
 const ID = /^[a-z0-9-]{16,64}$/i;
 const clean = v => String(v || '').replace(/[\p{Cc}\p{Cf}]/gu, '').trim().slice(0, 12);
@@ -22,6 +24,8 @@ export class Board extends DurableObject {
   }
   one(q, ...a) { return this.sql.exec(q, ...a).toArray()[0]; }
   auth(d) { return this.one('SELECT * FROM u WHERE id=? AND key=?', d.id || '', d.key || ''); }
+  // Аавын тоглоомд: account мөн эсэх, нэр, дүрс
+  who(d) { const u = this.auth(d); return u ? { name: u.name, ava: this.one('SELECT ava FROM p WHERE id=?', u.id)?.ava || '🙂' } : null; }
   async register(d) {
     const name = clean(d.name), low = name.toLowerCase(), pw = String(d.pw || '');
     if (!name || low === 'guest' || pw.length < 4 || pw.length > 64) return { error: 'bad' };
@@ -134,6 +138,7 @@ export default {
         return new Response('bad', { status: 400 });
       return env.ROOM.get(env.ROOM.idFromName(code)).fetch(req);
     }
+    if (url.pathname.startsWith('/api/dad/')) return dad(req, env, url.pathname.slice(9));
     const board = () => env.BOARD.get(env.BOARD.idFromName('main'));
     if (url.pathname === '/api/top' && req.method === 'GET')
       return Response.json(await board().top(url.searchParams.get('id') || ''));
