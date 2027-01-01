@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<title>King Of Chinggis</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@900&family=Alegreya+Sans:wght@500;700;800&family=Noto+Sans+Mongolian&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-scr="home">
+<main id="stage">
+  <section id="homev">
+    <div class="cam"><div id="land"></div></div><canvas id="sky" aria-hidden="true"></canvas><div id="shade"></div>
+    <canvas id="hb" aria-hidden="true"></canvas><canvas id="hc" role="img" aria-label="Чингис хаан, Монгол морь"></canvas><canvas id="hf" aria-hidden="true"></canvas>
+    <canvas id="mist" aria-hidden="true"></canvas><canvas id="rain" aria-hidden="true"></canvas>
+    <h1 id="title"><span>King</span><span class="s">Of</span><span class="l">Chinggis</span></h1>
+    <p id="sub" data-t="sub"></p><div id="script" aria-hidden="true">ᠴᠢᠩᠭᠢᠰ</div>
+    <nav id="menu"><button class="big" id="play"><i></i><span><b data-t="play"></b><small id="cur"></small></span></button><button class="sm" id="chap" data-t="chap"></button><button class="sm" id="how" data-t="how"></button></nav>
+    <div id="skills" role="group">
+      <button class="sk" data-k="Q"><svg viewBox="0 0 48 48"><path d="M10 40C17 24 25 13 41 6c-2 13-9 24-22 32M8 30l12 10M13 37l-6 6"/></svg><b>Q</b><span data-t="sQ"></span></button>
+      <button class="sk" data-k="W"><svg viewBox="0 0 48 48"><path d="M24 31V6M14 15L24 5l10 10M6 36c9-6 27-6 36 0M12 43c7-4 17-4 24 0"/></svg><b>W</b><span data-t="sW"></span></button>
+      <button class="sk" data-k="E"><svg viewBox="0 0 48 48"><path d="M40 20C37 9 22 5 13 13S9 36 21 37s18-13 9-18-15 5-9 9M41 8v13H28"/></svg><b>E</b><span data-t="sE"></span></button>
+      <button class="sk r" data-k="R"><svg viewBox="0 0 48 48"><path d="M27 3L13 25h10l-4 20 17-26H25zM6 12l6 4M4 26l6-1M42 36l-6-3M44 22l-6 1"/></svg><b>R</b><span data-t="sR"></span></button>
+    </div>
+    <div class="bar a"></div><div class="bar b"></div>
+  </section>
+  <section id="mapv">
+    <canvas id="map" aria-hidden="true"></canvas><div id="labels"></div><div id="rider"><canvas id="rc" aria-hidden="true"></canvas></div><canvas id="mapfx" aria-hidden="true"></canvas><div id="vig"></div>
+    <div id="ban" role="status" hidden></div><section id="panel" hidden><div id="pin"></div></section>
+  </section>
+  <div id="top">
+    <button class="ic" id="homeb"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M6 10v10h12V10"/></svg><span id="exitt"></span></button>
+    <div id="hud"><svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="14" fill="#f0bd4a"/><circle cx="15" cy="15" r="11" fill="#8b1c17"/><path d="M11 23V7M11 8c4-2 6 2 10 0v7c-4 2-6-2-10 0" stroke="#ffe694" stroke-width="2" fill="#f0bd4a"/></svg><span><span class="w" data-t="won"></span> <b><span class="wn">0</span>/15</b></span><span class="p"><span class="sep">|</span> <span data-t="pts"></span> <b id="pts">0</b></span></div>
+    <button class="ic" id="snd"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg></button>
+    <button class="ic" id="mus"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg></button>
+    <button class="ic" id="lang">EN</button>
+  </div>
+</main>
+<div id="fade"></div>
+<dialog id="dlg" aria-labelledby="dt"><header><h2 id="dt"></h2><button class="x" id="close" aria-label="×">×</button></header><div class="in" id="db"></div></dialog>
+<script src="data.js"></script><script src="map.js"></script><script src="voice.js"></script><script src="audio.js"></script><script src="fx.js"></script><script src="hero/parts.js"></script><script src="rig.js"></script><script src="stage.js"></script><script src="game.js"></script>
+</body>
+</html>
