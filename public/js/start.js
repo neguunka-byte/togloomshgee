@@ -52,9 +52,25 @@ $('picf').onchange=()=>{const f=$('picf').files[0];if(!f)return;const img=new Im
  img.onerror=()=>{$('picm').textContent='Энэ зургийг нээж чадсангүй.';$('picf').value=''};img.src=url};
 
 // ▶ PLAY дэлгэц: Obby, PvP өөрийн PLAY-тэй, жагсаалт шууд нээгдэнэ
+// тоглоомын заавар: PLAY-ийн өмнө харагдана (pc = хулгана, гартай төхөөрөмж)
+const pc=matchMedia('(pointer:fine)').matches;
+const HOW={
+ gc:['🍪 Cookie дарж мөнгө олно','🍔 Дэлгүүрээс хоол авбал илүү хурдан олно','🏅 Хоол авах бүрт +1 оноо'],
+ gn:['🔢 1–100 хооронд нэг тоо бодсон','⬆️⬇️ Сануулгыг хараад дахин таа','🏅 Таавал +10 оноо'],
+ gs:['⭐ Од гарч ирэх бүрт дар','⏱ 20 секунд','🏅 10-аас олон барьвал +10 оноо'],
+ g1:['❌ Чи X, компьютер O','👉 Хоосон нүд дээр дар','🏅 3-ыг эгнүүлбэл +10 оноо'],
+ g2:['✊✋✂️ Нэгийг сонго','🪨 Чулуу хайчийг, хайч даавууг, даавуу чулууг ялна','🏅 Хожих бүрт +2 оноо'],
+ g3:['🃏 Карт дээр дарж эргүүл','🍎 Ижил хоёрыг ол','🏅 Бүгдийг олбол +15 оноо'],
+ g4:['➕ Үржвэрийн 10 бодлого','👉 Зөв хариуг дар','🏅 8-аас дээш зөв бол +10 оноо'],
+ g5:['⏳ Товч ногоон болтол хүлээ','⚡ Ногоон болмогц дар','🏅 0.4 секундээс хурдан бол +5 оноо'],
+ g7:[pc?'⌨️ Сум эсвэл W A S D-ээр чиглүүл':'👆 Товч эсвэл хуруугаараа чиглүүл','🍎 Алим идэж урт бол','💥 Хана, өөрийгөө бүү мөргө','🏅 Алим бүр +1 оноо'],
+ g8:['🔨 Мэнгэ гарч ирэхэд алхаар цохи','⏱ 30 секунд','🏅 15 цохивол +10 оноо'],
+ g9:[pc?'🖱 Дарж бөмбөг хөөргөөд ← → сумаар тавцанг хөдөлгө':'👆 Дарж бөмбөг хөөргөөд хуруугаараа тавцанг хөдөлгө','🧱 Бүх тоосгыг эвд','❤️ 3 амьтай','🏅 5 тоосго тутамд +1 оноо'],
+ g10:[pc?'🖱 Дарж эсвэл Space-ээр нис':'👆 Дэлгэц дээр дарж нис','🌿 Хоолойнуудын завсраар өнгөр','💥 Хоолой, газар мөргөвөл дуусна','🏅 Хоолой бүр +1 оноо'],
+ g11:['🏗 Ногоон нүд дарж цамхаг барь: 🏹 нум, 💣 их буу, ❄️ мөс','⬆️ Цамхаг дээрээ дарж сайжруул','🌊 10 давалгаа, 5 ба 10 дээр boss гарна','❤️ Дайсан цайзад хүрвэл амь хасна','🏅 Ялбал +30 оноо']};
 const openCard=$('cards').onclick;let gated;
 const shut=()=>{$('gate').hidden=true;gated=null};
 $('cards').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(['go','g6','top'].includes(b.dataset.g))return openCard(e);
- gated=b;$('gi').textContent=b.querySelector('span').textContent;$('gt').textContent=b.textContent.replace($('gi').textContent,'');$('gate').hidden=false;$('gp').focus()};
+ gated=b;$('gi').textContent=b.querySelector('span').textContent;$('gt').textContent=b.textContent.replace($('gi').textContent,'');$('gz').replaceChildren(...(HOW[b.dataset.g]||[]).map(t=>Object.assign(document.createElement('li'),{textContent:t})));$('gate').hidden=false;$('gp').focus()};
 $('gp').onclick=()=>{const b=gated;if(!b)return;shut();openCard({target:b})};
 $('gx').onclick=shut;

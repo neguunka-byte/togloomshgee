@@ -21,3 +21,9 @@
 | public/games/pvp/pvp.js | ⚔️ Minecraft PvP |
 | src/worker.js | Нийтийн оноо хадгалах сервер |
 | public/og.png | Сошиалд хуваалцахад гарах зураг |
+| public/games/snake/snake.js | Могой |
+| public/games/mole/mole.js | Мэнгэ цохих |
+| public/games/bricks/bricks.js | Тоосго эвдэх |
+| public/games/bird/bird.js | Flappy Bird |
+| public/games/tower/tower.js | Цайз хамгаалах |
+| public/js/pretty.js | Нийтлэг гоёл: загвар, салют, эффект |

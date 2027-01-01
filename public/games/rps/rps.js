@@ -1,5 +1,5 @@
 // ✂️ Хайч чулуу даавуу
-function rps(){const h=['✊','✋','✂️'];let w=0,l=0,busy=false;say('Нэгийг сонго.');const btns=tiles(3,h);
+function rps(){const h=['✊','✋','✂️'];let w=0,l=0,busy=false;say('Нэгийг сонго.');const btns=tiles(3,h);btns.forEach(b=>b.classList.add('rp'));
  // Тоглолтын дэлгэц
  const scr=document.createElement('div');scr.id='rscr';scr.style.cssText='grid-column:1/-1;background:#16213a;color:#fff;border:6px solid #2b2340;border-radius:16px;padding:12px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px';
  scr.innerHTML='<b></b><b></b><b>🤖 Компьютер</b><div style="font-size:64px"></div><div style="font-size:22px;opacity:.7">VS</div><div style="font-size:64px"></div><div style="grid-column:1/-1;font-size:20px;font-weight:800;min-height:28px"></div>';

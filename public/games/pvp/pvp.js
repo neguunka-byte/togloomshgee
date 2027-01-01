@@ -2,7 +2,7 @@
 (()=>{
 const cv=$('pc'),c=cv.getContext('2d'),W=720,H=360,G=300,K={};
 const LV=[{n:'Амархан',sp:2,think:700,hit:.45,block:.05},{n:'Дунд',sp:2.8,think:420,hit:.7,block:.3},{n:'Хэцүү',sp:3.4,think:240,hit:.9,block:.55}];
-let me,bot,lv=1,wins,lose,round,state='idle',msg,until=0,arrows,raf,prev,acc;
+let pops=[],me,bot,lv=1,wins,lose,round,state='idle',msg,until=0,arrows,raf,prev,acc;
 const man=(x,f,shirt,skin)=>({x,y:G,vy:0,f,shirt,skin,hp:20,cd:0,swing:0,block:false,w:1,apples:4,eat:0,walk:0,going:false});
 function start(){me=man(160,1,'#e8456b','#ffd39b');bot=man(560,-1,'#6b6f80','#b8c0cc');arrows=[];state='wait';msg='Round '+round;until=90;for(const k in K)delete K[k]}
 function ready(){wins=0;lose=0;round=1;start();state='menu';msg='Minecraft PvP';cancelAnimationFrame(raf);prev=performance.now();acc=0;raf=requestAnimationFrame(loop)}
@@ -10,7 +10,7 @@ function match(){ready();state='wait';msg='Round 1'}
 const play=()=>{match();weapon(1)};
 // PLAY товч: canvas дээрх байрлал
 function onPlay(e){const r=cv.getBoundingClientRect(),k=Math.min(r.width/W,r.height/H),x=(e.clientX-r.left-(r.width-W*k)/2)/k,y=(e.clientY-r.top-(r.height-H*k)/2)/k;return x>=250&&x<=470&&y>=165&&y<=235}
-function hurt(a,b,dmg){const front=b.f===Math.sign(a.x-b.x);if(b.block&&front)dmg=Math.ceil(dmg/4);b.hp=Math.max(0,b.hp-dmg);b.x+=Math.sign(b.x-a.x||1)*(b.block?10:26);b.eat=0}
+function hurt(a,b,dmg){const front=b.f===Math.sign(a.x-b.x);if(b.block&&front)dmg=Math.ceil(dmg/4);b.hp=Math.max(0,b.hp-dmg);pops.push({x:b.x,y:b.y-70,t:40,d:dmg});b.x+=Math.sign(b.x-a.x||1)*(b.block?10:26);b.eat=0}
 function attack(a,b){if(a.cd>0||a.block||a.eat>0)return;
  if(a.w===1){a.cd=a===me?0:32;a.swing=12;const d=(b.x-a.x)*a.f;if(d>-10&&d<70&&Math.abs(a.y-b.y)<50){const crit=a.y<G&&a.vy>0;hurt(a,b,crit?6:3)}}
  else if(a.w===2){a.cd=55;arrows.push({x:a.x+a.f*18,y:a.y-40,vx:a.f*9,vy:-1.2,a,b})}
@@ -65,13 +65,18 @@ const bg=document.createElement('canvas');bg.width=W;bg.height=H;
 // тоглоомын дэлгэцийн гадна талын дэвсгэр мөн адил
 document.head.insertAdjacentHTML('beforeend',`<style>#home:has(#pvp:not([hidden])){background-image:linear-gradient(#0003,#0003),url(${bg.toDataURL()})!important;background-size:cover!important;background-position:center bottom!important}@media (pointer:coarse){#home #pvp:not([hidden]){background:#5fb8ff url(${bg.toDataURL()}) center/cover!important}}</style>`);
 function draw(){c.drawImage(bg,0,0);
- drawMan(me);drawMan(bot);for(const a of arrows)R(a.x-10,a.y,20,3,'#5b3b1a');
+ drawMan(me);drawMan(bot);
+ // цохилт: хохирлын тоо, оч
+ c.textAlign='center';c.font='900 24px Rubik,sans-serif';pops=pops.filter(q=>--q.t>0);for(const q of pops){c.globalAlpha=Math.min(1,q.t/20);c.fillStyle='#fff';c.fillText('-'+q.d,q.x+2,q.y-(40-q.t)+2);c.fillStyle='#e01e37';c.fillText('-'+q.d,q.x,q.y-(40-q.t));if(q.t>30)for(let i=0;i<8;i++){const a=i*.785,r=(40-q.t)*4;R(q.x+Math.cos(a)*r-3,q.y+30+Math.sin(a)*r-3,6,6,i%2?'#ffd43a':'#fff')}}c.globalAlpha=1;for(const a of arrows)R(a.x-10,a.y,20,3,'#5b3b1a');
  c.font='800 18px Rubik,sans-serif';c.textBaseline='middle';
  R(8,6,262,62,'#fff9');R(W-252,6,244,62,'#fff9');R(W/2-82,8,164,25,'#fff9');
  for(const[p,x,n]of[[me,16,get('nick')||'Чи'],[bot,W-244,'Бот ('+LV[lv].n+')']]){c.fillStyle='#2b2340';c.textAlign='left';c.fillText(n+'  🍎'+p.apples,x,20);hearts(x,p.hp)}
  c.textAlign='center';c.fillStyle='#2b2340';c.fillText(`Round ${round}   ${wins} : ${lose}`,W/2,20);
  if(state!=='fight'){c.font='800 40px Rubik,sans-serif';c.fillText(msg,W/2,130)}
- if(state==='menu'||state==='done'){R(250,171,220,70,'#1c5c30');R(250,165,220,70,'#2f9e4f');c.fillStyle='#fff';c.font='800 36px Rubik,sans-serif';c.fillText('▶ PLAY',W/2,201)}}
+ if(state==='menu'||state==='done'){R(250,171,220,70,'#1c5c30');R(250,165,220,70,'#2f9e4f');c.fillStyle='#fff';c.font='800 36px Rubik,sans-serif';c.fillText('▶ PLAY',W/2,201);
+  // утсан дээр canvas жижгэрдэг тул том үсэг, богино мөр
+  const pc=matchMedia('(pointer:fine)').matches;R(40,244,640,112,'#000b');c.fillStyle='#fff';c.font=`600 ${pc?22:28}px Rubik,sans-serif`;
+  (pc?['A D явах · Space үсрэх · хулгана / F цохих','Shift хамгаалах · 1 сэлэм, 2 нум, 3 алим','2 round авбал ялна']:['1 ⚔️ сэлэм · 2 🏹 нум · 3 🍎 алим','«Цохих»: цохих, харвах, идэх','2 round авбал ялна']).forEach((t,i)=>c.fillText(t,W/2,266+i*34))}}
 function loop(t){if($('pvp').hidden||$('home').hidden)return;raf=requestAnimationFrame(loop);acc+=Math.min(t-prev,100);prev=t;while(acc>=16){step();acc-=1000/60}draw()}
 const weapon=n=>{if(me)me.w=n;document.querySelectorAll('[data-w]').forEach(b=>b.style.outline=+b.dataset.w===n?'3px solid var(--ink)':'')};
 const keys={a:'l',d:'r',ф:'l',б:'r',arrowleft:'l',arrowright:'r',' ':'j',w:'j',arrowup:'j',shift:'b'};

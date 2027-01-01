@@ -1,3 +1,4 @@
 // ➕ Тоо бодох
-function sums(){let n=0,ok=0;const ask=()=>{if(n===10){if(ok>=8)win(10);say(`Дууслаа! 10-аас ${ok} зөв.`);$('mb').innerHTML='';return}const a=2+rnd(8),b=2+rnd(8),ans=a*b;say(`${++n}/10: ${a} × ${b} = ?`);tiles(3,[ans,ans+a,ans-b].sort(()=>Math.random()-.5)).forEach(x=>x.onclick=()=>{if(+x.textContent===ans)ok++;ask()})};ask()}
+function sums(){let n=0,ok=0;const ask=()=>{if(n===10){if(ok>=8)win(10);say(`Дууслаа! 10-аас ${ok} зөв.`);$('mb').innerHTML='';return}const a=2+rnd(8),b=2+rnd(8),ans=a*b;say(`${++n}/10`);const btns=tiles(3,[ans,ans+a,ans-b].sort(()=>Math.random()-.5)),q=document.createElement('div');q.className='qz';q.innerHTML=`${a} × ${b} = ?<small><i style="width:${n*10}%"></i></small>`;$('mb').prepend(q);
+  let picked=false;btns.forEach(x=>{x.classList.add('ans');x.onclick=()=>{if(picked)return;picked=true;const right=+x.textContent===ans;if(right){ok++;const r=x.getBoundingClientRect();burst(r.x+r.width/2,r.y+20,14,70)}else btns.find(y=>+y.textContent===ans).classList.add('good');x.classList.add(right?'good':'bad');setTimeout(()=>{if(q.isConnected)ask()},right?350:800)}})};ask()}
 $('g4').onclick=()=>mini(sums);
