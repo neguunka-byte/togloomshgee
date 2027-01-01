@@ -152,7 +152,12 @@ button.buy:disabled{background:var(--off);box-shadow:none}
 #gate{color:#fff}#gt{text-shadow:0 4px 0 var(--navy)}
 #num:not([hidden]),#star:not([hidden]),#mini:not([hidden]){background:#16265c55!important;border:3px solid #ffffff55;border-radius:22px!important;padding:20px 14px!important;color:#fff;min-height:calc(100vh - 240px)!important}
 @media (max-width:600px){#start{margin-top:8px!important}#cards button{font-size:13px!important}}
+/* ачаалж дуустал хуучин цэс биш, нүүр дэлгэцийн дэвсгэр харагдана (phone.js бэлэн болоход арилна) */
+html.boot body::before{content:'';position:fixed;inset:0;z-index:99;background:radial-gradient(circle at 15% 20%,#ff7ac6cc,transparent 45%),radial-gradient(circle at 90% 55%,#33e0d0bb,transparent 45%),radial-gradient(circle at 20% 95%,#ffb347aa,transparent 45%),linear-gradient(160deg,#2b3bb8,#6a2fa8 55%,#1c1f5e)}
+html.boot body::after{content:'';position:fixed;z-index:100;left:50%;top:50%;width:44px;height:44px;margin:-22px;box-sizing:border-box;border:5px solid #fff5;border-top-color:#fff;border-radius:50%;animation:boot-spin .9s linear infinite,boot-in .3s .5s both}
+@keyframes boot-spin{to{transform:rotate(1turn)}}@keyframes boot-in{from{opacity:0}}
 </style>
+<script>document.documentElement.classList.add('boot')</script>
 </head>
 <body>
 <div id="home" hidden style="position:fixed;inset:0;z-index:4;overflow:auto;padding:20px;text-align:center">
@@ -263,6 +268,7 @@ button.buy:disabled{background:var(--off);box-shadow:none}
 <script src="js/board.js"></script>
 <script src="js/start.js"></script>
 <script src="js/phone.js"></script>
+<script>document.documentElement.classList.remove('boot')</script>
 <script src="js/look.js"></script>
 </body>
 </html>
