@@ -3,23 +3,49 @@ try{const u=localStorage.getItem('who');if(u){load(u,true);paint();$('hello').te
 draw();
 
 // Тоглогчийн нэр: анх орж ирэхэд асууна
-const askName=()=>{$('nick').value=get('nick')||'';$('ask').hidden=false;$('ask').style.display='flex';$('nick').focus()};
-const showName=()=>{const n=get('nick');$('rename').hidden=!n;$('rename').textContent=(get('ava')||'😎')+' '+n+' • Profile';$('hname').textContent=n?'Сайн уу, '+n+'!':'Сайн уу!';
+// Account: нэр + нууц үг (серверт)
+let amode='reg';
+const askName=(mode='reg')=>{amode=mode;const ren=mode==='rename';$('atitle').textContent={reg:'Account нээх',log:'Account руу орох',rename:'Нэр солих'}[mode];$('ago').textContent={reg:'Бүртгүүлэх',log:'Орох',rename:'Хадгалах'}[mode];$('aswitch').textContent=ren?'Буцах':mode==='reg'?'🔑 Account руу орох':'✨ Шинэ account нээх';
+ $('apw').hidden=$('apw').disabled=ren;$('apw').type='password';$('asug').hidden=mode!=='reg';$('apw').value='';$('apw').autocomplete=mode==='log'?'current-password':'new-password';$('nick').value=mode==='log'?'':get('nick')||'';$('amsg').textContent='';$('ask').hidden=false;$('ask').style.display='flex';$('nick').focus()};
+const api=async(path,body)=>{const r=await fetch('api/'+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw 0;return r.json()};
+const put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del=k=>{try{localStorage.removeItem(k)}catch(e){}};
+const ckey=()=>'ck:'+(get('nick')||'guest').toLowerCase(),creds=()=>({id:get('pid'),key:get('pkey')});
+const closeAsk=()=>{$('ask').style.display='none';$('ask').hidden=true};
+const ERR={taken:'⚠️ Энэ нэртэй account байна. Өөр нэр сонго эсвэл «Account руу орох» дар.',wrong:'Нэр эсвэл нууц үг буруу байна.',locked:'Олон удаа буруу оролдлоо. 10 минутын дараа дахин үзээрэй.',wait:'⏳ Нэрийг 1 хоногт нэг удаа солино.',bad:'Нэр, нууц үгээ шалгана уу.',auth:'Дахин нэвтэрнэ үү.'};
+// явцыг серверт хадгална (зөвхөн өөрчлөгдсөн үед)
+async function push(){if(!get('acct'))return;const d=localStorage.getItem(ckey());if(!d||d===get('pushed'))return;try{if((await api('save',{...creds(),data:d})).ok)put('pushed',d)}catch(e){}}
+async function pull(){if(!get('acct'))return;const d=get(ckey());if(d&&d!==get('pushed'))return push();try{const r=await api('me',creds());if(r.name){put('nick',r.name);if(r.data){put(ckey(),r.data);put('pushed',r.data);load(get('nick'))}draw();showName()}}catch(e){}}
+setInterval(push,15000);addEventListener('visibilitychange',()=>{if(document.hidden)push()});
+function signOut(){push().finally(()=>{if(get('acct')&&get(ckey())&&get(ckey())!==get('pushed'))return alert('Интернэтгүй тул явц хадгалагдаагүй байна. Холболтоо шалгаад дахин гараарай.');del(ckey());['acct','nick','pid','pkey','pushed','ava','pic','nickAt','who'].forEach(del);location.reload()})}
+const showName=()=>{const n=get('nick');$('exit').hidden=!get('acct');$('rename').hidden=!n;$('rename').textContent=(get('ava')||'😎')+' '+n+' • Profile';$('hname').textContent=n?'Сайн уу, '+n+'!':'Сайн уу!';
  // нүүрний том зураг: хүний зураг, сонгосон дүрс, эсвэл тогооч
  chefImg=chefImg||$('chef');const i=face(150),e=get('ava');$('hava').className=!i&&e?'emo':'';$('hava').textContent=!i&&e?e:'';if(i)$('hava').append(i);else if(!e)$('hava').append(chefImg)};
 let chefImg;
 function face(px){const u=get('pic');if(!u)return null;const i=document.createElement('img');i.src=u;i.alt='';i.style.cssText=`width:${px}px;height:${px}px;border-radius:50%;object-fit:cover;vertical-align:middle`;return i}
-$('askf').onsubmit=e=>{e.preventDefault();const n=$('nick').value.trim();if(!n)return;
- try{const from='ck:'+(get('nick')||'guest').toLowerCase(),to='ck:'+n.toLowerCase(),v=localStorage.getItem(from);if(v&&from!==to&&!localStorage.getItem(to)){localStorage.setItem(to,v);localStorage.removeItem(from)}const was=get('nick');if(was&&was!==n)localStorage.setItem('nickAt',Date.now());localStorage.setItem('nick',n)}catch(err){}
- $('ask').style.display='none';$('ask').hidden=true;showName();if(!$('prof').hidden)profile();sync()};
+$('askf').onsubmit=async e=>{e.preventDefault();const n=$('nick').value.trim();if(!n)return;const say=t=>$('amsg').textContent=t;
+ if(amode==='rename'&&n===get('nick'))return closeAsk();$('ago').disabled=true;say('Түр хүлээнэ үү...');
+ try{const r=amode==='reg'?await api('register',{name:n,pw:$('apw').value,...creds()}):amode==='log'?await api('login',{name:n,pw:$('apw').value}):await api('rename',{name:n,...creds()});
+  if(r.error)return say(ERR[r.error]||'Алдаа гарлаа.');
+  const from=ckey(),to='ck:'+r.name.toLowerCase();
+  if(amode==='log'){put(to,r.data||JSON.stringify(fresh()))}else{const v=localStorage.getItem(from);if(v&&from!==to){put(to,v);del(from)}}
+  put('nick',r.name);if(amode==='rename')put('nickAt',Date.now());else{put('pid',r.id);put('pkey',r.key);put('acct','1')}
+  del('pushed');if(amode==='log'&&r.data)put('pushed',r.data);
+  load(r.name);draw();closeAsk();showName();if(!$('prof').hidden)profile();push();sync()
+ }catch(err){say('Сервертэй холбогдож чадсангүй. Интернэтээ шалгаад дахин оролдоорой.')}finally{$('ago').disabled=false}};
+// санахад амар: амьтан + юм + 2 тоо
+$('asug').onclick=()=>{const r=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n,pick=a=>a[r(a.length)];
+ const pw=pick(['muur','nohoi','baavgai','tuulai','unega','mori','temee','honi','yamaa','zaan','arslan','bar','chono','shuvuu','zagas','melhii','tarvaga','zuram','irves','buga'])+'-'+pick(['alim','buuz','nar','sar','od','uul','tsetseg','bumbug','nom','talh','suu','guzeelzgene','tarvas','mod','gol','salhi','tsas','boroo','ongots','mashin'])+'-'+(10+r(90));
+ $('apw').type='text';$('apw').value=pw;$('amsg').textContent='📝 Нууц үгээ бичиж эсвэл зургийг нь авч аваарай. Дахин дарвал өөр үг гарна.'};
+$('aswitch').onclick=()=>amode==='rename'?closeAsk():askName(amode==='reg'?'log':'reg');
+$('exit').onclick=$('pout').onclick=$('logout').onclick=signOut;
 const AVA=['🙂','😎','🥷','🤖','🐱','🐶','🦊','🐼'],ava=()=>get('ava')||AVA[0];
 function profile(){const n=get('nick');load(n||'guest');$('pava').textContent=ava();const pi=face(120);if(pi){$('pava').textContent='';$('pava').append(pi)}$('pname').textContent=n||'Зочин';
  $('pavas').innerHTML='';for(const a of AVA){const b=document.createElement('button');b.type='button';b.textContent=a;b.style.cssText='font-size:26px;padding:6px 8px;background:none;border:0;border-radius:10px;cursor:pointer';if(a===ava()&&!get('pic'))b.style.outline='3px solid var(--btn)';b.onclick=()=>{try{localStorage.setItem('ava',a);localStorage.removeItem('pic')}catch(e){}showName();profile()};$('pavas').append(b)}
- $('pstat').innerHTML='';for(const t of['🏅 Нийт оноо: '+(s.pt||0),'⚔️ Minecraft PvP: '+(s.bw||0)+' ялалт · '+(s.bl||0)+' ялагдал']){const d=document.createElement('div');d.className='item';d.style.margin=0;d.textContent=t;$('pstat').append(d)}
+ $('pstat').innerHTML='';for(const t of['🏅 Нийт оноо: '+(s.pt||0)]){const d=document.createElement('div');d.className='item';d.style.margin=0;d.textContent=t;$('pstat').append(d)}
  $('prof').hidden=false}
 $('hava').onclick=()=>{if(get('nick'))$('rename').click()};
-$('rename').onclick=()=>{$('picm').textContent='';profile()};$('pedit').onclick=()=>{const left=+get('nickAt')+864e5-Date.now();if(left<=0)return askName();const m=Math.ceil(left/6e4);$('picm').textContent=`⏳ Нэрийг 1 хоногт нэг удаа солино. ${Math.floor(m/60)} цаг ${m%60} минутын дараа дахин солиорой.`;$('picm').scrollIntoView({block:'nearest'})};$('pclose').onclick=()=>$('prof').hidden=true;
-showName();if(!get('nick')&&!get('who'))askName();sync();
+$('rename').onclick=()=>{$('picm').textContent='';profile()};$('pedit').onclick=()=>{const left=+get('nickAt')+864e5-Date.now();if(left<=0)return askName('rename');const m=Math.ceil(left/6e4);$('picm').textContent=`⏳ Нэрийг 1 хоногт нэг удаа солино. ${Math.floor(m/60)} цаг ${m%60} минутын дараа дахин солиорой.`;$('picm').scrollIntoView({block:'nearest'})};$('pclose').onclick=()=>$('prof').hidden=true;
+showName();if(!get('acct'))askName();pull().then(sync);
 // Профайлын зураг: дөрвөлжин тайрч 240px болгон хадгална
 $('picf').onchange=()=>{const f=$('picf').files[0];if(!f)return;const img=new Image(),url=URL.createObjectURL(f);$('picm').textContent='';
  img.onload=()=>{const m=Math.min(img.width,img.height),c=document.createElement('canvas');c.width=c.height=240;c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,240,240);URL.revokeObjectURL(url);try{localStorage.setItem('pic',c.toDataURL('image/jpeg',.8));showName();profile()}catch(e){$('picm').textContent='Зургийг хадгалж чадсангүй.'}$('picf').value=''};
