@@ -10,7 +10,7 @@
 | public/games/cookie/cookie.js | 🍪 Cookie дэлгүүр |
 | public/games/guess/guess.js | 🔢 Тоо таах |
 | public/games/stars/stars.js | ⭐ Од барих |
-| public/games/block/block.js | 🧱 Блок үсрэгч |
+| public/games/block/block.js | 🧱 Roblox Obby |
 | public/games/xo/xo.js | ❌ X ба O |
 | public/games/rps/rps.js | ✂️ Хайч чулуу даавуу |
 | public/games/pairs/pairs.js | 🧠 Хос олох |
@@ -18,5 +18,5 @@
 | public/games/fast/fast.js | ⚡ Хурдан дар |
 | public/js/mini.js | Жижиг тоглоомуудын нийтлэг хэсэг |
 | public/js/board.js | 🏆 Шилдэг жагсаалт |
-| public/games/pvp/pvp.js | ⚔️ Блок тулаан |
+| public/games/pvp/pvp.js | ⚔️ Minecraft PvP |
 | src/worker.js | Нийтийн оноо хадгалах сервер |
