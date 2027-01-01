@@ -26,7 +26,18 @@ const men = {
   1: disc(`<circle cx="50" cy="49" r="33" fill="none" stroke="var(--c)" stroke-width="5"/><g stroke="var(--b)" stroke-width="3.4">${spokes}</g><circle cx="50" cy="49" r="19" fill="var(--d)" stroke="var(--c)" stroke-width="4"/><path d="M50 31v36M32 49h36" stroke="var(--c)" stroke-width="4"/>`),
   2: disc(`<circle cx="50" cy="49" r="35" fill="var(--d)" stroke="var(--c)" stroke-width="6"/><g fill="var(--c)"><path d="M29 54a21 18 0 0 0 42 0 24 16 0 0 1-42 0Z"/><circle cx="50" cy="52" r="9"/><path d="M50 40q-12-3-10-13 3 4 5 3 0-8 5-12 5 4 5 12 2 1 5-3 2 10-10 13Z"/><path d="M33 75h34l-3 5H36Z"/></g>`),
 };
-export const piece = (game, p) => `<svg class="pc ${p > 0 ? 'wt' : 'bk'}" viewBox="0 0 100 100" aria-hidden="true">${(game === 'chess' ? art : men)[Math.abs(p)]}</svg>`;
+// Энгийн (сонгодог) шатрын дүрс: хүү, морь, тэмээ, тэрэг, бэрс, ноён
+const ezArt={
+1:'<circle cx="50" cy="31" r="13"/><path d="M50 46q-9 15-21 31h42Q59 61 50 46Z"/><path d="M37 43h26q4 0 4 4t-4 4H37q-4 0-4-4t4-4Z"/>',
+2:'<path d="M31 78c0-15 15-20 17-31-5 5-11 6-15 10-5 6-15 3-14-6 1-6 8-11 10-19 2-7 7-12 13-14l2-10 9 8c19 2 30 18 29 42 0 8-1 14-3 20Z"/><path class="n" d="M58 23c11 7 16 20 14 42"/><circle class="d" cx="40" cy="32" r="3.2"/><circle class="d" cx="26" cy="50" r="2"/>',
+3:'<circle cx="50" cy="14" r="5.5"/><path d="M50 20c13 9 19 19 17 29-1 6-5 9-8 10H41c-3-1-7-4-8-10-2-10 4-20 17-29Z"/><path class="n" d="M50 31v17M42 39h16"/><path d="M41 64q0 8-9 14h36q-9-6-9-14Z"/><path d="M36 57h28q4 0 4 4t-4 4H36q-4 0-4-4t4-4Z"/>',
+4:'<path d="M26 18h11v8h8v-8h10v8h8v-8h11v17q0 4-4 6l-5 3 3 24 5 10H27l5-10 3-24-5-3q-4-2-4-6Z"/><path class="n" d="M34 44h32M32 68h36"/>',
+5:'<path d="M31 62 17 32l17 16 1-25 11 23 4-27 4 27 11-23 1 25 17-16-14 30q-3 8 2 16H29q5-8 2-16Z"/><circle cx="17" cy="30" r="5"/><circle cx="35" cy="21" r="5"/><circle cx="50" cy="16" r="5"/><circle cx="65" cy="21" r="5"/><circle cx="83" cy="30" r="5"/><path class="n" d="M32 62q18-6 36 0M31 70q19-6 38 0"/>',
+6:'<path d="M46 6h8v6h7v8h-7v9h-8v-9h-7v-8h7Z"/><path d="M50 43C55 28 84 27 84 46c0 11-12 16-15 23v9H31v-9c-3-7-15-12-15-23 0-19 29-18 34-3Z"/><path d="M50 27c8 7 8 15 0 25-8-10-8-18 0-25Z"/><path class="n" d="M50 52v14M32 69q18-6 36 0"/>'};
+const ezBase = '<path d="M28 77h44q6 0 6 6v3q0 4-4 4H26q-4 0-4-4v-3q0-6 6-6Z"/>';
+// шатрын дүрсийн загвар: true = энгийн, false = монгол
+export const look = { ez: true };
+export const piece = (game, p) => game === 'chess' && look.ez ? `<svg class="pc ez ${p > 0 ? 'wt' : 'bk'}" viewBox="0 0 100 100" aria-hidden="true">${ezArt[Math.abs(p)]}${ezBase}</svg>` : `<svg class="pc ${p > 0 ? 'wt' : 'bk'}" viewBox="0 0 100 100" aria-hidden="true">${(game === 'chess' ? art : men)[Math.abs(p)]}</svg>`;
 
 // Хөлгийн хүрээ: улаан дээр алтан алхан хээ, булан бүрт өлзий хээ
 const meander = '<path d="M0 25H25V8H8V18H17" />';
@@ -39,6 +50,9 @@ const css = `
 .pc.wt{--a:#fff6df;--b:#dcc193;--c:#e9ae2c;--d:#c8342f;--f:#f6cfa0;--o:#4a2b17}
 .pc.bk{--a:#27468f;--b:#16285c;--c:#f0c24b;--d:#2fa39a;--f:#e9b27e;--o:#0a1230}
 .bd{border:clamp(16px,4.6vmin,26px) solid #8f1d22;--fr:url("data:image/svg+xml,${encodeURIComponent(frame)}");border-image:var(--fr) 30 round;border-radius:0;box-shadow:0 0 0 3px #f0c24b,0 0 0 6px #5d0f14,0 16px 34px #0008;background:#8f1d22}
+.pc.ez{fill:#fffaf0;stroke:#33241a;stroke-width:4;stroke-linejoin:round;stroke-linecap:round}.pc.ez.bk{fill:#35302e;stroke:#100c0a}.pc.ez .n{fill:none}.pc.ez .d{fill:#33241a;stroke:none}.pc.ez.bk .n{stroke:#f3e3c3}.pc.ez.bk .d{fill:#f3e3c3}
 .bd .lt{background-color:#f3dfb2}.bd .dk{background-color:#62a096}
+#dad .cap .pc.ez.bk{stroke:#f3e3c3;stroke-width:5;fill:#1c1816}
+#dad .bd.ezb{border-image:none;border-style:solid;border-color:#6b4226 #55331c #472a16 #613b21;background:#55331c}.bd.ezb .lt{background-color:#f0d9b5}.bd.ezb .dk{background-color:#b9875a}
 `;
 document.head.insertAdjacentHTML('beforeend', `<style>${css}</style>`);

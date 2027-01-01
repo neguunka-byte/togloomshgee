@@ -40,5 +40,19 @@ export function think(game, list, level) {
   } catch (e) { if (e !== late) throw e; }
   return pick.m.s;
 }
+// Хэн давуу байгаа: цагааны талаас, 100 = нэг хүү. Идэлцээг дуустал, цөөн нүүдэл урагш бодно
+export function judge(list) {
+  const G = GAMES.chess, { s, over } = replay('chess', list); if (over) return over.win * WIN;
+  const stop = performance.now() + 250, late = {}; let n = 0, v = G.evaluate(s);
+  const go = (s, d, a, b, q) => {
+    if (!(++n & 127) && performance.now() > stop) throw late;
+    let ms; if (d <= 0) { const e = G.evaluate(s); if (e >= b || q <= 0) return e; if (e > a) a = e; ms = G.moves(s).filter(m => m.cap || m.pr === 5); }
+    else { ms = G.moves(s); if (!ms.length) return G.inCheck(s) ? -WIN + 10 - d : 0; }
+    for (const m of ms.sort((x, y) => G.gain(y) - G.gain(x))) { const e = -go(G.play(s, m), d - 1, -b, -a, d > 0 ? q : q - 1); if (e > a) a = e; if (a >= b) break; }
+    return a;
+  };
+  try { for (let d = 0; d < 4; d++) v = go(s, d, -WIN * 2, WIN * 2, 6); } catch (e) { if (e !== late) throw e; }
+  return v * s.t;
+}
 if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope)
-  self.onmessage = e => postMessage({ id: e.data.id, s: think(e.data.game, e.data.list, e.data.level) });
+  self.onmessage = e => postMessage(e.data.judge ? { id: e.data.id, v: judge(e.data.judge) } : { id: e.data.id, s: think(e.data.game, e.data.list, e.data.level) });
