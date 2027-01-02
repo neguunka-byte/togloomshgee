@@ -36,6 +36,7 @@
 | public/games/race/fx.js | Уралдааны машин, орчин, эффект, хөгжим |
 | public/games/fish/fish.js | Загас барих: 3D нуур, гол дээр дэгээ хаяж загас цуглуулна |
 | public/games/school/school.js | Шөнийн сургууль: 3D аймшгийн тоглоом |
+| public/games/heist/heist.js | Их дээрэм: нэгдүгээр хүний 3D сэм дээрмийн тоглоом (5 үе, дэлгүүртэй) |
 | public/games/fruits/fruits.js | Жимсний Арал |
 | public/games/fruits/hero.js | Жимсний Арлын дүрүүд: баатар, дээрэмчин, хаадын өнгө, малгай, хуяг |
 | public/games/fruits/stage.js | Жимсний Арлын баатар сонгох дэлгэц |
